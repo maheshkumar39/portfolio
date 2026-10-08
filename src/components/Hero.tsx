@@ -1,307 +1,273 @@
-import { useEffect, useRef, useState } from 'react';
-import { Github, Linkedin, Mail, Phone, MapPin, ArrowDown, Download } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { ArrowRight, Download, Github, Linkedin, Mail } from 'lucide-react';
+import CropMarks from './CropMarks';
+import { useFitText } from '../hooks/useFitText';
+import { useSectionActive } from '../hooks/useSectionActive';
 
-const roles = [
-  'React Native Product Engineer',
-  'Frontend Craftsperson',
-  'Cross-Platform App Builder',
-  'Business-first Developer',
+const socials = [
+  { icon: Github, href: 'https://github.com/maheshkumar39', label: 'GitHub' },
+  {
+    icon: Linkedin,
+    href: 'https://linkedin.com/in/mahesh-kumar-912828209',
+    label: 'LinkedIn',
+  },
+  { icon: Mail, href: 'mailto:maheshkprem@gmail.com', label: 'Email' },
 ];
 
-function TypeWriter({ words }: { words: string[] }) {
-  const [index, setIndex] = useState(0);
-  const [subIndex, setSubIndex] = useState(0);
-  const [deleting, setDeleting] = useState(false);
-  const [blink, setBlink] = useState(true);
-
-  useEffect(() => {
-    const blinkInterval = setInterval(() => setBlink((b) => !b), 500);
-    return () => clearInterval(blinkInterval);
-  }, []);
-
-  useEffect(() => {
-    if (subIndex === words[index].length + 1 && !deleting) {
-      setTimeout(() => setDeleting(true), 1800);
-      return;
-    }
-    if (subIndex === 0 && deleting) {
-      setDeleting(false);
-      setIndex((i) => (i + 1) % words.length);
-      return;
-    }
-    const timeout = setTimeout(
-      () => setSubIndex((s) => s + (deleting ? -1 : 1)),
-      deleting ? 60 : 100
-    );
-    return () => clearTimeout(timeout);
-  }, [subIndex, index, deleting, words]);
-
-  return (
-    <span className="text-cyan-400">
-      {words[index].substring(0, subIndex)}
-      <span className={`${blink ? 'opacity-100' : 'opacity-0'} transition-opacity`}>|</span>
-    </span>
-  );
-}
-
-function FloatingParticle({ style }: { style: React.CSSProperties }) {
-  return <div className="absolute rounded-full bg-cyan-400/20 animate-float" style={style} />;
-}
-
 export default function Hero() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const nameRef = useFitText(96, 30);
+  const surnameRef = useFitText(68, 24);
+  const marqueeRef = useRef<HTMLDivElement>(null);
+  const { ref: heroActiveRef, active: heroLive } = useSectionActive('0px');
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    const track = marqueeRef.current;
+    if (!track) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const lite =
+      window.matchMedia('(max-width: 1023px)').matches ||
+      window.matchMedia('(pointer: coarse)').matches;
+    if (reduce) {
+      track.style.animationPlayState = 'paused';
+      return;
+    }
+    if (lite) return;
 
-    let animId: number;
-    const resize = () => {
-      canvas.width = canvas.offsetWidth;
-      canvas.height = canvas.offsetHeight;
-    };
-    resize();
-    window.addEventListener('resize', resize);
-
-    const dots: { x: number; y: number; vx: number; vy: number; r: number }[] = Array.from(
-      { length: 80 },
-      () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        vx: (Math.random() - 0.5) * 0.4,
-        vy: (Math.random() - 0.5) * 0.4,
-        r: Math.random() * 1.5 + 0.5,
-      })
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        track.style.animationPlayState = entry.isIntersecting ? 'running' : 'paused';
+      },
+      { rootMargin: '80px' }
     );
-
-    const draw = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      dots.forEach((d) => {
-        d.x += d.vx;
-        d.y += d.vy;
-        if (d.x < 0 || d.x > canvas.width) d.vx *= -1;
-        if (d.y < 0 || d.y > canvas.height) d.vy *= -1;
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(34,211,238,0.5)';
-        ctx.fill();
-      });
-      dots.forEach((a, i) => {
-        dots.slice(i + 1).forEach((b) => {
-          const dist = Math.hypot(a.x - b.x, a.y - b.y);
-          if (dist < 120) {
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            ctx.strokeStyle = `rgba(34,211,238,${0.15 * (1 - dist / 120)})`;
-            ctx.lineWidth = 0.5;
-            ctx.stroke();
-          }
-        });
-      });
-      animId = requestAnimationFrame(draw);
-    };
-    draw();
-    return () => {
-      cancelAnimationFrame(animId);
-      window.removeEventListener('resize', resize);
-    };
+    obs.observe(track);
+    return () => obs.disconnect();
   }, []);
-
-  const particles = Array.from({ length: 12 }, (_, i) => ({
-    width: `${Math.random() * 60 + 20}px`,
-    height: `${Math.random() * 60 + 20}px`,
-    left: `${Math.random() * 100}%`,
-    top: `${Math.random() * 100}%`,
-    animationDelay: `${i * 0.5}s`,
-    animationDuration: `${Math.random() * 6 + 4}s`,
-    opacity: Math.random() * 0.15 + 0.05,
-  }));
 
   return (
     <section
       id="hero"
-      className="relative min-h-screen flex items-center overflow-x-hidden overflow-y-visible bg-[#0a0f1e] pb-14 md:pb-20"
+      ref={heroActiveRef}
+      className="relative overflow-x-clip bg-proof pt-[4.5rem]"
     >
-      {/* Animated canvas */}
-      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none" />
+      <div className="pointer-events-none absolute inset-0 grid-proof opacity-40 lg:opacity-50" aria-hidden="true" />
 
-      {/* Gradient orbs */}
-      <div className="absolute top-1/4 -left-32 w-96 h-96 rounded-full bg-cyan-500/10 blur-3xl animate-pulse-slow" />
-      <div className="absolute bottom-1/4 -right-32 w-96 h-96 rounded-full bg-blue-600/10 blur-3xl animate-pulse-slow-delay" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-cyan-400/5 blur-3xl" />
+      {/* ── Mobile print roll: photo plate → ink type → actions ── */}
+      <div className="relative lg:hidden">
+        {/* Plate: image only — no text fighting the crop */}
+        <div className="relative h-[52svh] min-h-[18rem] max-h-[28rem] w-full overflow-hidden border-b-2 border-ink">
+          <img
+            src="/assets/profile-pic/profile.jpg"
+            alt="Mahesh Kumar"
+            width={1200}
+            height={1500}
+            decoding="async"
+            fetchPriority="high"
+            className="absolute inset-0 h-full w-full object-cover object-[center_18%]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink/50 via-transparent to-ink/20" />
+          <div className="absolute left-3 top-3 flex gap-2">
+            <span className="border-2 border-proof bg-proof px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-wider text-ink">
+              01
+            </span>
+            <span className="border-2 border-signal bg-signal px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-wider text-ink">
+              Live
+            </span>
+          </div>
+          <div className="absolute bottom-3 right-3 border-2 border-proof/80 bg-ink/80 px-2 py-1 font-mono text-[9px] uppercase tracking-wider text-proof">
+            Built to ship
+          </div>
+        </div>
 
-      {/* Floating particles */}
-      {particles.map((p, i) => (
-        <FloatingParticle key={i} style={p} />
-      ))}
-
-      <div className="relative z-10 max-w-7xl mx-auto px-6 py-20 md:py-32 grid md:grid-cols-2 gap-10 md:gap-16 items-center">
-        {/* Left content */}
-        <div className="space-y-8 text-center md:text-left">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-cyan-500/30 bg-cyan-500/5 text-cyan-400 text-sm font-medium mx-auto md:mx-0">
-            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-            Available for new opportunities
+        {/* Type band — full-bleed ink, wraps cleanly */}
+        <div className="border-b-2 border-ink bg-ink px-4 py-6 text-proof">
+          <div className="mb-4 inline-flex items-center gap-2 border-2 border-mark bg-mark px-2.5 py-1 font-mono text-[9px] font-bold uppercase tracking-wider text-ink">
+            <span className="h-1.5 w-1.5 bg-signal" aria-hidden="true" />
+            Islamabad · RN
           </div>
 
-          {/* Mobile profile block - shown before name */}
-          <div className="md:hidden flex flex-col items-center gap-4 mb-8">
-            <div className="relative my-2">
-              <div className="absolute -inset-3 rounded-full border-2 border-cyan-500/15 border-t-cyan-300 border-r-cyan-400/80 animate-spin-slow" />
-              <div className="absolute -inset-6 rounded-full border-2 border-blue-500/10 border-b-blue-300/80 border-l-blue-400/70 animate-spin-slow-reverse" />
-              <div className="relative z-10 w-[16rem] h-[16rem] rounded-full overflow-hidden border-2 border-cyan-500/30 shadow-2xl shadow-cyan-500/20">
-                <img
-                  src="/assets/profile-pic/profile.jpg"
-                  alt="Mahesh Kumar"
-                  className="w-full h-full object-cover object-center scale-110"
-                />
-              </div>
-            </div>
-            <div className="grid grid-cols-1 min-[440px]:grid-cols-3 gap-2 w-full max-w-sm mt-4">
-              <div className="bg-[#0f1729] border border-cyan-500/30 rounded-xl px-3 py-2 text-center">
-                <div className="text-[10px] text-gray-400">Experience</div>
-                <div className="text-sm font-bold text-white">1+ Years</div>
-              </div>
-              <div className="bg-[#0f1729] border border-blue-500/30 rounded-xl px-3 py-2 text-center">
-                <div className="text-[10px] text-gray-400">Projects</div>
-                <div className="text-sm font-bold text-white">5+ Apps</div>
-              </div>
-              <div className="bg-[#0f1729] border border-emerald-500/30 rounded-xl px-3 py-2 text-center">
-                <div className="text-[10px] text-gray-400">Stack</div>
-                <div className="text-sm font-bold text-emerald-400">Full Stack</div>
-              </div>
-            </div>
+          <h1 className="mobile-spine font-display font-extrabold leading-[0.9] tracking-tight" data-plate="01">
+            <span className="block text-[clamp(2.5rem,13vw,3.75rem)] text-proof">
+              MAHESH
+              <span className="text-signal">.</span>
+            </span>
+            <span className="mt-1 block text-[clamp(1.85rem,10vw,2.75rem)] text-process">KUMAR</span>
+          </h1>
+
+          <p className="mt-4 max-w-[22rem] text-[0.95rem] leading-relaxed text-proof/70">
+            React Native & web products that move business metrics — not just pixels.
+          </p>
+        </div>
+
+        {/* Action ticket */}
+        <div className="border-b-2 border-ink bg-proof px-4 py-5">
+          <div className="grid grid-cols-1 gap-2.5">
+            <a href="#projects" className="btn-signal w-full justify-center !px-4 !py-3.5 !text-xs">
+              View Case Studies
+              <ArrowRight size={15} />
+            </a>
+            <a
+              href="/assets/FullStack React Native Developer.pdf"
+              download
+              className="btn-ghost w-full justify-center !px-4 !py-3.5 !text-xs"
+            >
+              <Download size={15} />
+              Resume
+            </a>
+          </div>
+          <div className="mt-4 flex items-center gap-2.5">
+            {socials.map(({ icon: Icon, href, label }) => (
+              <a
+                key={label}
+                href={href}
+                target={href.startsWith('http') ? '_blank' : undefined}
+                rel={href.startsWith('http') ? 'noreferrer' : undefined}
+                aria-label={label}
+                className="flex h-10 w-10 items-center justify-center border-2 border-ink bg-proof-soft text-ink"
+              >
+                <Icon size={16} />
+              </a>
+            ))}
+            <span className="ml-1 min-w-0 font-mono text-[9px] uppercase tracking-wider text-mute">
+              Product · Full stack
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Desktop split ── */}
+      <div className="relative mx-auto hidden w-full max-w-7xl lg:flex lg:min-h-[calc(100svh-4.5rem)] lg:flex-row lg:pr-8 xl:pr-28 2xl:pr-36">
+        <div className="relative z-10 flex w-1/2 min-w-0 flex-col justify-center px-8 py-12 xl:px-10 xl:py-14">
+          <CropMarks />
+
+          <div className="mb-5 inline-flex max-w-full animate-stamp-in items-center gap-2 border-2 border-ink bg-mark px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-ink opacity-0 shadow-stamp-sm [animation-delay:80ms] [animation-fill-mode:forwards]">
+            <span className="h-2 w-2 shrink-0 animate-ink-pulse bg-signal" aria-hidden="true" />
+            <span className="truncate">Press open · Islamabad</span>
           </div>
 
-          <div>
-            <h1 className="text-5xl md:text-7xl font-black text-white leading-tight tracking-tight">
-              Mahesh
-              <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">
-                Kumar
+          <h1 className="w-full min-w-0 animate-stamp-in opacity-0 [animation-delay:160ms] [animation-fill-mode:forwards]">
+            <span className="block w-full min-w-0 overflow-x-clip overflow-y-visible py-1">
+              <span
+                ref={nameRef}
+                className="misreg register-live hero-name font-display font-extrabold leading-[0.9] tracking-tight text-ink"
+                data-text="MAHESH"
+              >
+                MAHESH
               </span>
-            </h1>
-            <div className="mt-4 text-xl md:text-2xl font-light text-gray-400 h-8 flex items-center justify-center md:justify-start">
-              <TypeWriter words={roles} />
-            </div>
-          </div>
+            </span>
+            <span className="mt-1 block w-full min-w-0 overflow-x-clip">
+              <span
+                ref={surnameRef}
+                className="hero-surname font-display font-extrabold leading-[0.92] tracking-tight text-process"
+              >
+                KUMAR
+              </span>
+            </span>
+          </h1>
 
-          <p className="text-gray-400 text-lg leading-relaxed max-w-xl mx-auto md:mx-0">
-            I design and ship mobile + web experiences that move business metrics, not just pixels.
-            From idea to release, I focus on performance, clarity, and measurable outcomes.
+          <p className="mt-5 max-w-md animate-stamp-in text-lg leading-relaxed text-mute opacity-0 [animation-delay:320ms] [animation-fill-mode:forwards]">
+            I ship React Native and web products that move business metrics — not just pixels.
           </p>
 
-          <div className="flex flex-wrap gap-4 text-sm text-gray-500 justify-center md:justify-start">
-            <span className="flex items-center gap-1.5">
-              <MapPin size={14} className="text-cyan-400" />
-              Islamabad, Pakistan
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Phone size={14} className="text-cyan-400" />
-              0323-3866856
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Mail size={14} className="text-cyan-400" />
-              maheshkprem@gmail.com
-            </span>
-          </div>
-
-          <div className="flex flex-wrap gap-3 sm:gap-4 justify-center md:justify-start">
+          <div className="mt-7 flex w-full animate-stamp-in flex-row flex-wrap gap-3 opacity-0 [animation-delay:420ms] [animation-fill-mode:forwards]">
             <a
               href="#projects"
               data-magnetic
-              data-magnetic-strength="0.16"
-              className="magnetic w-full sm:w-auto justify-center group px-8 py-3.5 rounded-full font-semibold text-sm bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/30 hover:shadow-cyan-500/60 hover:scale-105 transition-all duration-300 flex items-center gap-2"
+              data-magnetic-strength="0.14"
+              className="btn-signal magnetic press-hover"
             >
-              Explore Case Studies
-              <ArrowDown size={16} className="group-hover:translate-y-1 transition-transform" />
+              View Case Studies
+              <ArrowRight size={16} />
             </a>
             <a
               href="/assets/FullStack React Native Developer.pdf"
               download
               data-magnetic
-              data-magnetic-strength="0.14"
-              className="magnetic w-full sm:w-auto justify-center px-8 py-3.5 rounded-full font-semibold text-sm border border-white/20 text-white hover:border-cyan-400/50 hover:bg-white/5 transition-all duration-300 flex items-center gap-2"
+              data-magnetic-strength="0.12"
+              className="btn-ghost magnetic press-hover"
             >
               <Download size={16} />
-              Download Resume
-            </a>
-            <a
-              href="#contact"
-              data-magnetic
-              data-magnetic-strength="0.14"
-              className="magnetic w-full sm:w-auto text-center px-8 py-3.5 rounded-full font-semibold text-sm border border-cyan-500/30 text-cyan-300 hover:border-cyan-400/50 hover:bg-cyan-500/10 transition-all duration-300"
-            >
-              Book Intro Call
+              Resume
             </a>
           </div>
 
-          <div className="flex items-center gap-4 justify-center md:justify-start">
-            <a
-              href="https://github.com/maheshkumar39"
-              target="_blank"
-              rel="noreferrer"
-              className="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center text-gray-400 hover:text-white hover:border-cyan-400/50 hover:bg-cyan-500/10 transition-all duration-300"
-            >
-              <Github size={18} />
-            </a>
-            <a
-              href="https://linkedin.com/in/mahesh-kumar-912828209"
-              target="_blank"
-              rel="noreferrer"
-              className="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center text-gray-400 hover:text-white hover:border-cyan-400/50 hover:bg-cyan-500/10 transition-all duration-300"
-            >
-              <Linkedin size={18} />
-            </a>
-            <a
-              href="mailto:maheshkprem@gmail.com"
-              className="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center text-gray-400 hover:text-white hover:border-cyan-400/50 hover:bg-cyan-500/10 transition-all duration-300"
-            >
-              <Mail size={18} />
-            </a>
+          <div className="mt-7 flex flex-wrap items-center gap-3 animate-stamp-in opacity-0 [animation-delay:520ms] [animation-fill-mode:forwards]">
+            {socials.map(({ icon: Icon, href, label }) => (
+              <a
+                key={label}
+                href={href}
+                target={href.startsWith('http') ? '_blank' : undefined}
+                rel={href.startsWith('http') ? 'noreferrer' : undefined}
+                aria-label={label}
+                className="press-hover flex h-11 w-11 shrink-0 items-center justify-center border-2 border-ink bg-proof-soft text-ink transition-colors hover:bg-ink hover:text-proof"
+              >
+                <Icon size={18} />
+              </a>
+            ))}
+            <span className="ml-1 font-mono text-[10px] uppercase tracking-[0.14em] text-mute">
+              RN · Product · Full stack
+            </span>
           </div>
         </div>
 
-        {/* Right - avatar / code block */}
-        <div className="hidden md:flex justify-center items-center lg:pr-16 xl:pr-24 pb-12">
-          <div className="relative my-6 mb-14">
-            {/* Outer ring */}
-            <div className="absolute -inset-3 rounded-full border-2 border-cyan-500/15 border-t-cyan-300 border-r-cyan-400/80 animate-spin-slow" />
-            <div className="absolute -inset-8 rounded-full border-2 border-blue-500/10 border-b-blue-300/80 border-l-blue-400/70 animate-spin-slow-reverse" />
-
-            {/* Avatar card */}
-            <div className="relative z-10 w-56 h-56 sm:w-72 sm:h-72 md:w-80 md:h-80 rounded-full overflow-hidden border-2 border-cyan-500/30 shadow-2xl shadow-cyan-500/20">
-              <img
-                src="/assets/profile-pic/profile.jpg"
-                alt="Mahesh Kumar"
-                className="w-full h-full object-cover object-center scale-110"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0a0f1e]/60 via-transparent to-transparent" />
+        <div className="relative z-0 min-h-[calc(100svh-4.5rem)] w-[min(50%,28rem)] shrink-0 overflow-hidden border-l-2 border-ink lg:max-w-none lg:flex-1 2xl:w-1/2">
+          <img
+            src="/assets/profile-pic/profile.jpg"
+            alt=""
+            width={1200}
+            height={1500}
+            decoding="async"
+            className="press-photo absolute inset-0 h-full w-full object-cover object-[center_20%]"
+            aria-hidden="true"
+          />
+          <div
+            className={`cylinder-sweep ${heroLive ? 'is-live' : 'is-asleep'}`}
+            aria-hidden="true"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/20 to-transparent" />
+          <div className="absolute bottom-0 left-0 right-0 flex items-end justify-between gap-3 p-8">
+            <div className="min-w-0 animate-stamp-in opacity-0 [animation-delay:520ms] [animation-fill-mode:forwards]">
+              <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-proof/70">
+                Plate · 01
+              </div>
+              <div className="mt-0.5 truncate font-display text-3xl font-bold text-proof 2xl:text-4xl">
+                Built to ship.
+              </div>
             </div>
-
-            {/* Floating badges */}
-            <div className="absolute z-20 -top-3 md:-right-12 lg:-right-20 xl:-right-24 bg-[#0f1729] border border-cyan-500/30 rounded-2xl px-4 py-3 shadow-xl shadow-cyan-500/10">
-              <div className="text-xs text-gray-400">Experience</div>
-              <div className="text-lg font-bold text-white">1+ Years</div>
-            </div>
-            <div className="absolute z-20 -bottom-3 md:-left-12 lg:-left-20 xl:-left-24 bg-[#0f1729] border border-blue-500/30 rounded-2xl px-4 py-3 shadow-xl shadow-blue-500/10">
-              <div className="text-xs text-gray-400">Projects</div>
-              <div className="text-lg font-bold text-white">5+ Apps</div>
-            </div>
-            <div className="absolute z-20 top-1/2 md:-right-16 lg:-right-24 xl:-right-28 -translate-y-1/2 bg-[#0f1729] border border-emerald-500/30 rounded-2xl px-4 py-3 shadow-xl shadow-emerald-500/10">
-              <div className="text-xs text-gray-400">Stack</div>
-              <div className="text-sm font-bold text-emerald-400">Full Stack</div>
-            </div>
+            <span className="shrink-0 animate-stamp-in border-2 border-proof bg-proof px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-ink opacity-0 [animation-delay:620ms] [animation-fill-mode:forwards]">
+              Live
+            </span>
           </div>
         </div>
       </div>
 
-      {/* Scroll indicator */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-gray-500 text-xs animate-bounce">
-        <span>Scroll</span>
-        <ArrowDown size={14} />
+      <div
+        className="relative z-10 overflow-hidden border-y-2 border-ink bg-ink py-2.5 text-proof sm:py-3"
+        aria-hidden="true"
+      >
+        <div
+          ref={marqueeRef}
+          className="flex w-max animate-marquee gap-8 whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.2em] sm:gap-10 sm:text-xs sm:tracking-[0.28em]"
+        >
+          {Array.from({ length: 2 }).map((_, i) => (
+            <div key={i} className="flex items-center gap-8 px-3 sm:gap-10 sm:px-4">
+              {[
+                'React Native',
+                'Product Thinking',
+                'TypeScript',
+                'Firebase',
+                'Supabase',
+                'Cross-Platform',
+                'Performance',
+                'Ship Fast',
+              ].map((item) => (
+                <span key={`${i}-${item}`} className="flex items-center gap-8 sm:gap-10">
+                  <span>{item}</span>
+                  <span className="text-signal">◆</span>
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

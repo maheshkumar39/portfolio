@@ -1,16 +1,19 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
-  ExternalLink,
-  Home,
-  DollarSign,
-  BookOpen,
-  Leaf,
   ArrowRight,
-  Images,
-  X,
+  BookOpen,
   ChevronLeft,
   ChevronRight,
+  DollarSign,
+  Home,
+  Images,
+  Leaf,
+  X,
 } from 'lucide-react';
+import { useInView } from '../hooks/useInView';
+import SectionLabel from './SectionLabel';
+import CropMarks from './CropMarks';
+import { startLenis, stopLenis } from '../lib/lenis';
 
 function GithubMark({ size = 16, className }: { size?: number; className?: string }) {
   return (
@@ -33,27 +36,17 @@ function GithubMark({ size = 16, className }: { size?: number; className?: strin
   );
 }
 
-function useInView(threshold = 0.1) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) setVisible(true); }, { threshold });
-    if (ref.current) obs.observe(ref.current);
-    return () => obs.disconnect();
-  }, [threshold]);
-  return { ref, visible };
-}
-
 const workProjects = [
   {
     icon: Home,
+    edition: '01',
     title: 'Aqark Syria',
     category: 'Real Estate Platform',
     domain: 'Saudi Market',
     description:
-      'Mobile real estate platform built for Saudi users with advanced listing discovery and agent communication.',
-    challenge: 'Users struggled to discover relevant properties quickly across language and location barriers.',
-    impact: 'Improved discovery experience with map-first flow and Arabic/English support for broader adoption.',
+      'Mobile real estate platform for Saudi users — listing discovery and agent communication.',
+    challenge: 'Users struggled to discover relevant properties across language and location barriers.',
+    impact: 'Map-first flow plus Arabic/English support for broader adoption.',
     image: '/assets/mocupimage-for-all-projects/aqark.png',
     screens: [
       '/assets/realstate-app-snapshots/WhatsApp Image 2026-04-29 at 12.47.03 PM-portrait.png',
@@ -65,20 +58,18 @@ const workProjects = [
       '/assets/realstate-app-snapshots/WhatsApp Image 2026-04-29 at 12.47.06 PM-portrait.png',
     ],
     tags: ['React Native', 'Redux', 'Maps API', 'REST API', 'RTL'],
-    gradient: 'from-cyan-500/20 to-blue-600/20',
-    accent: 'text-cyan-400',
-    border: 'border-cyan-500/20',
-    badge: 'bg-cyan-500/10 text-cyan-400',
+    accent: 'bg-signal',
+    featured: true,
   },
   {
     icon: DollarSign,
+    edition: '02',
     title: 'Hysab Kytab',
     category: 'Expense Tracker',
     domain: 'Fintech',
-    description:
-      'Personal finance app with budgeting, analytics, and travel-aware expense tracking.',
+    description: 'Personal finance with budgeting, analytics, and travel-aware expense tracking.',
     challenge: 'Users needed clear money insights and multi-currency tracking while traveling.',
-    impact: 'Enabled confident spending decisions with instant conversion and category-level visibility.',
+    impact: 'Instant conversion and category-level visibility for confident spending.',
     image: '/assets/mocupimage-for-all-projects/hysabkytab.png',
     screens: [
       '/assets/expensetracker-app-snapshots/WhatsApp Image 2026-04-29 at 12.52.27 PM-portrait.png',
@@ -92,38 +83,34 @@ const workProjects = [
       '/assets/expensetracker-app-snapshots/WhatsApp Image 2026-04-29 at 12.52.30 PM-portrait.png',
     ],
     tags: ['React Native', 'Firebase', 'Exchange Rate API', 'Charts'],
-    gradient: 'from-emerald-500/20 to-teal-600/20',
-    accent: 'text-emerald-400',
-    border: 'border-emerald-500/20',
-    badge: 'bg-emerald-500/10 text-emerald-400',
+    accent: 'bg-process',
+    featured: false,
   },
   {
     icon: BookOpen,
+    edition: '03',
     title: 'Academic App',
     category: 'Mobile Platform',
     domain: 'EdTech',
-    description:
-      'Cross-platform education app with responsive UX and integrated cloud services.',
-    challenge: 'The product required a consistent experience across devices and unstable networks.',
-    impact: 'Shipped a smoother student experience with optimized UI and reliable data synchronization.',
+    description: 'Cross-platform education app with responsive UX and integrated cloud services.',
+    challenge: 'Consistent experience across devices and unstable networks.',
+    impact: 'Smoother student experience with optimized UI and reliable sync.',
     image: '/assets/mocupimage-for-all-projects/EduConnect.png',
     tags: ['React Native', 'Firebase', 'REST API', 'Cross-Platform'],
-    gradient: 'from-orange-500/20 to-rose-600/20',
-    accent: 'text-orange-400',
-    border: 'border-orange-500/20',
-    badge: 'bg-orange-500/10 text-orange-400',
+    accent: 'bg-mark',
+    featured: false,
   },
 ];
 
 const personalProjects = [
   {
     icon: Leaf,
+    edition: 'P-01',
     title: 'PlantPal',
-    category: 'Plant Care & Community App',
-    description:
-      'Plant-care super app combining AI diagnosis, community support, and e-commerce.',
-    challenge: 'Plant owners needed one place for diagnosis, care reminders, and trusted product recommendations.',
-    impact: 'Created a unified journey from plant scan to recovery plan and purchase.',
+    category: 'Plant Care & Community',
+    description: 'Plant-care super app combining AI diagnosis, community support, and e-commerce.',
+    challenge: 'One place for diagnosis, care reminders, and trusted product recommendations.',
+    impact: 'Unified journey from plant scan to recovery plan and purchase.',
     image: '/assets/mocupimage-for-all-projects/plantpal.png',
     screens: [
       '/assets/plantpal-app-snapshots/WhatsApp Image 2026-04-29 at 12.58.13 PM (1)-portrait.png',
@@ -138,197 +125,9 @@ const personalProjects = [
       '/assets/plantpal-app-snapshots/WhatsApp Image 2026-04-29 at 12.58.16 PM-portrait.png',
     ],
     tags: ['React Native', 'Firebase', 'ML API', 'E-Commerce', 'Real-time Chat'],
-    gradient: 'from-green-500/20 to-emerald-600/20',
-    accent: 'text-green-400',
-    border: 'border-green-500/20',
-    badge: 'bg-green-500/10 text-green-400',
     githubLink: 'https://github.com/maheshkumar39',
-    featured: true,
   },
 ];
-
-function ProjectCard({
-  project,
-  index,
-  visible,
-  onOpenGallery,
-}: {
-  project: typeof workProjects[0];
-  index: number;
-  visible: boolean;
-  onOpenGallery: (title: string, screens: string[]) => void;
-}) {
-  const Icon = project.icon;
-  return (
-    <div
-      className={`group relative bg-[#0f1729] border border-white/5 rounded-3xl overflow-hidden hover:border-white/10 transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl ${
-        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-      }`}
-      style={{ transitionDelay: `${index * 120}ms`, transitionProperty: 'opacity, transform, border-color, box-shadow' }}
-    >
-      {/* Image */}
-      <div className="relative aspect-[10/14] sm:aspect-[9/16] overflow-hidden bg-[#0b1222]">
-        <img
-          src={project.image}
-          alt={project.title}
-          className="w-full h-full object-cover sm:object-contain sm:p-4 transition-transform duration-700 group-hover:scale-[1.02]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0f1729]/40 via-transparent to-transparent" />
-
-        <div className="absolute top-4 left-4">
-          <span className={`px-3 py-1.5 rounded-full text-xs font-semibold ${project.badge}`}>
-            {project.domain}
-          </span>
-        </div>
-        <div className="absolute bottom-4 left-4">
-          <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${project.gradient} border ${project.border} flex items-center justify-center backdrop-blur-sm`}>
-            <Icon size={18} className={project.accent} />
-          </div>
-        </div>
-      </div>
-
-      {/* Content */}
-      <div className="p-6">
-        <div className="text-xs text-gray-500 mb-1 uppercase tracking-wider">{project.category}</div>
-        <h3 className="text-white font-bold text-xl mb-2 group-hover:text-cyan-300 transition-colors">{project.title}</h3>
-        <p className="text-gray-400 text-sm leading-relaxed mb-4">{project.description}</p>
-        <div className="space-y-2 mb-4">
-          <div className="rounded-lg border border-white/10 bg-white/5 p-3">
-            <div className="text-[10px] uppercase tracking-wider text-gray-500 mb-1">Challenge</div>
-            <div className="text-xs text-gray-300 leading-relaxed">{project.challenge}</div>
-          </div>
-          <div className="rounded-lg border border-cyan-500/20 bg-cyan-500/5 p-3">
-            <div className="text-[10px] uppercase tracking-wider text-cyan-400 mb-1">Impact</div>
-            <div className="text-xs text-gray-200 leading-relaxed">{project.impact}</div>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap gap-1.5">
-          {project.tags.map((tag) => (
-            <span key={tag} className="px-2 py-1 bg-white/5 text-gray-400 text-xs rounded-lg border border-white/5">
-              {tag}
-            </span>
-          ))}
-        </div>
-
-        {project.screens && project.screens.length > 0 && (
-          <button
-            onClick={() => onOpenGallery(project.title, project.screens as string[])}
-            className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold border border-cyan-400/30 text-cyan-300 hover:bg-cyan-500/10 hover:border-cyan-400/50 transition-all duration-300"
-          >
-            <Images size={14} />
-            View Screens
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function FeaturedProjectCard({
-  project,
-  visible,
-  onOpenGallery,
-}: {
-  project: typeof personalProjects[0];
-  visible: boolean;
-  onOpenGallery: (title: string, screens: string[]) => void;
-}) {
-  const Icon = project.icon;
-  return (
-    <div
-      className={`group relative bg-[#0f1729] border border-white/5 rounded-3xl overflow-hidden hover:border-green-500/20 transition-all duration-700 ${
-        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-      }`}
-      style={{ transitionDelay: '200ms', transitionProperty: 'opacity, transform, border-color, box-shadow' }}
-    >
-      <div className="grid md:grid-cols-2">
-        {/* Image */}
-        <div className="relative h-[320px] md:h-auto overflow-hidden bg-[#0b1222]">
-          <img
-            src={project.image}
-            alt={project.title}
-            className="w-full h-full object-cover md:object-contain md:p-4 transition-transform duration-700 group-hover:scale-105"
-          />
-          <div className={`absolute inset-0 bg-gradient-to-r ${project.gradient}`} />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0f1729]/80 via-transparent to-transparent md:bg-gradient-to-r md:from-transparent md:to-[#0f1729]/90" />
-
-          <div className="absolute top-6 left-6">
-            <span className="px-3 py-1.5 rounded-full text-xs font-semibold bg-green-500/20 text-green-400 border border-green-500/20">
-              Concept to Product
-            </span>
-          </div>
-        </div>
-
-        {/* Content */}
-        <div className="p-8 flex flex-col justify-center">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center shadow-lg shadow-green-500/30">
-              <Icon size={22} className="text-white" />
-            </div>
-            <div>
-              <div className="text-xs text-gray-500 uppercase tracking-wider">{project.category}</div>
-              <h3 className="text-white font-black text-2xl">{project.title}</h3>
-            </div>
-          </div>
-
-          <p className="text-gray-400 leading-relaxed mb-4">{project.description}</p>
-          <div className="space-y-2 mb-6">
-            <div className="rounded-lg border border-white/10 bg-white/5 p-3">
-              <div className="text-[10px] uppercase tracking-wider text-gray-500 mb-1">Challenge</div>
-              <div className="text-xs text-gray-300 leading-relaxed">{project.challenge}</div>
-            </div>
-            <div className="rounded-lg border border-green-500/20 bg-green-500/5 p-3">
-              <div className="text-[10px] uppercase tracking-wider text-green-400 mb-1">Impact</div>
-              <div className="text-xs text-gray-200 leading-relaxed">{project.impact}</div>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-2 mb-6">
-            {project.tags.map((tag) => (
-              <span key={tag} className="px-3 py-1 bg-white/5 text-gray-400 text-xs rounded-lg border border-white/5">
-                {tag}
-              </span>
-            ))}
-          </div>
-
-          <div className="flex gap-3">
-            <a
-              href={project.githubLink}
-              target="_blank"
-              rel="noreferrer"
-              data-magnetic
-              data-magnetic-strength="0.12"
-              className="magnetic flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium bg-white/5 text-white border border-white/10 hover:border-green-500/30 hover:bg-green-500/5 hover:text-green-400 transition-all duration-300"
-            >
-              <GithubMark size={16} />
-              GitHub
-            </a>
-            <button
-              data-magnetic
-              data-magnetic-strength="0.14"
-              className="magnetic flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-lg shadow-green-500/25 hover:shadow-green-500/50 hover:scale-105 transition-all duration-300"
-            >
-              <ExternalLink size={16} />
-              Product Walkthrough
-            </button>
-            {project.screens && project.screens.length > 0 && (
-              <button
-                onClick={() => onOpenGallery(project.title, project.screens as string[])}
-                data-magnetic
-                data-magnetic-strength="0.12"
-                className="magnetic flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium border border-green-500/30 text-green-300 hover:bg-green-500/10 hover:border-green-400/50 transition-all duration-300"
-              >
-                <Images size={16} />
-                View Screens
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function ScreensGallery({
   open,
@@ -363,9 +162,11 @@ function ScreensGallery({
         onNext();
       }
     };
+    stopLenis();
     document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', onEsc);
     return () => {
+      startLenis();
       document.body.style.overflow = '';
       window.removeEventListener('keydown', onEsc);
     };
@@ -383,63 +184,110 @@ function ScreensGallery({
   if (!open || screens.length === 0) return null;
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center">
-      <div
-        className="absolute inset-0 bg-[#020617]/85 backdrop-blur-md animate-in fade-in duration-300"
-        onClick={onClose}
-      />
-      <div className="relative w-full h-full bg-[#030712]/95 animate-in zoom-in-95 duration-300">
-        <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between px-3 sm:px-5 py-3 sm:py-4">
-          <div>
-            <div className="text-xs text-gray-500 uppercase tracking-wider">Project Screens</div>
-            <h3 className="text-white font-bold">{title}</h3>
+    <div className="fixed inset-0 z-[70] flex max-w-[100vw] items-center justify-center overflow-hidden" role="dialog" aria-modal="true" aria-label={`${title} press proofs`}>
+      <div className="absolute inset-0 bg-ink/92" onClick={onClose} />
+      <div className="relative flex h-full w-full max-w-[100vw] flex-col overflow-hidden bg-ink">
+        <div className="relative z-10 flex items-center justify-between gap-3 border-b-2 border-mark bg-mark px-3 py-2.5 text-ink sm:px-6">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+            <span className="hidden shrink-0 font-mono text-[10px] font-bold uppercase tracking-[0.2em] sm:inline">
+              Proof viewer
+            </span>
+            <span className="hidden h-3 w-px bg-ink/30 sm:block" aria-hidden="true" />
+            <h3 className="truncate font-display text-sm font-bold sm:text-lg">{title}</h3>
           </div>
-          <button
-            onClick={onClose}
-            className="w-9 h-9 rounded-full border border-white/20 text-gray-300 hover:text-white hover:border-cyan-400/50 transition-all bg-[#0b1222]/70"
-            aria-label="Close gallery"
-          >
-            <X size={16} className="mx-auto" />
-          </button>
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <span className="hidden font-mono text-[10px] uppercase tracking-wider md:inline">
+              {isPaused ? 'Hold' : 'Auto-advance'}
+            </span>
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex h-9 w-9 items-center justify-center border-2 border-ink bg-ink text-mark hover:bg-signal hover:text-ink"
+              aria-label="Close gallery"
+            >
+              <X size={16} />
+            </button>
+          </div>
         </div>
 
         <div
-          className="relative w-full h-full flex items-center justify-center"
+          className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-3 sm:p-8"
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >
-          <img
-            key={screens[activeIndex]}
-            src={screens[activeIndex]}
-            alt={`${title} screen ${activeIndex + 1}`}
-            className={`w-auto max-w-[96vw] max-h-[calc(100vh-7rem)] sm:max-h-[92vh] object-contain ${
-              direction === 'next' ? 'animate-screen-enter-next' : 'animate-screen-enter-prev'
-            }`}
-          />
+          <div className="relative max-h-full max-w-full border-2 border-proof/30 bg-ink-soft p-2 sm:p-5">
+            <CropMarks tone="mark" />
+            <img
+              key={screens[activeIndex]}
+              src={screens[activeIndex]}
+              alt={`${title} screen ${activeIndex + 1}`}
+              className={`relative z-[1] max-h-[calc(100dvh-9.5rem)] w-auto max-w-[min(88vw,26rem)] object-contain ${
+                direction === 'next' ? 'animate-screen-enter-next' : 'animate-screen-enter-prev'
+              }`}
+            />
+          </div>
+
           <button
+            type="button"
             onClick={() => {
               setDirection('prev');
               onPrev();
             }}
-            className="absolute left-2 sm:left-5 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#0b1222]/85 border border-white/20 text-white hover:border-cyan-400/50 transition-all"
+            className="absolute left-1.5 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center border-2 border-proof/40 bg-ink text-proof hover:border-mark hover:text-mark sm:left-5 sm:h-11 sm:w-11"
             aria-label="Previous screen"
           >
-            <ChevronLeft size={18} className="mx-auto" />
+            <ChevronLeft size={18} />
           </button>
           <button
+            type="button"
             onClick={() => {
               setDirection('next');
               onNext();
             }}
-            className="absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#0b1222]/85 border border-white/20 text-white hover:border-cyan-400/50 transition-all"
+            className="absolute right-1.5 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center border-2 border-proof/40 bg-ink text-proof hover:border-mark hover:text-mark sm:right-5 sm:h-11 sm:w-11"
             aria-label="Next screen"
           >
-            <ChevronRight size={18} className="mx-auto" />
+            <ChevronRight size={18} />
           </button>
-          <div className="absolute bottom-3 sm:bottom-5 left-1/2 -translate-x-1/2 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#0b1222]/80 border border-white/15 text-[11px] sm:text-xs text-gray-300 animate-pulse whitespace-nowrap">
-            {activeIndex + 1}/{screens.length} - {isPaused ? 'Paused' : 'Auto-play'}
-          </div>
         </div>
+
+        <div className="relative z-10 flex items-center justify-between gap-3 border-t-2 border-proof/20 px-3 py-3 font-mono text-[10px] text-proof/60 sm:px-6 sm:text-[11px]">
+          <span className="uppercase tracking-[0.14em] sm:tracking-[0.16em]">
+            Plate {String(activeIndex + 1).padStart(2, '0')} / {String(screens.length).padStart(2, '0')}
+          </span>
+          <span className="uppercase tracking-[0.14em] text-mark sm:tracking-[0.16em]">
+            {isPaused ? 'Paused' : 'Running'}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ProofMeta({
+  brief,
+  result,
+  resultTone = 'mark',
+}: {
+  brief: string;
+  result: string;
+  resultTone?: 'mark' | 'process';
+}) {
+  return (
+    <div className="mt-4 grid gap-0 border-2 border-ink sm:grid-cols-2">
+      <div className="border-b-2 border-ink p-3 sm:border-b-0 sm:border-r-2">
+        <div className="font-mono text-[9px] uppercase tracking-[0.18em] text-mute">Brief</div>
+        <p className="mt-1.5 text-xs leading-relaxed text-ink/85 sm:text-sm">{brief}</p>
+      </div>
+      <div className={`p-3 ${resultTone === 'process' ? 'bg-process text-proof' : 'bg-mark/40 text-ink'}`}>
+        <div
+          className={`font-mono text-[9px] uppercase tracking-[0.18em] ${
+            resultTone === 'process' ? 'text-mark' : 'text-ink'
+          }`}
+        >
+          Press result
+        </div>
+        <p className="mt-1.5 text-xs leading-relaxed sm:text-sm">{result}</p>
       </div>
     </div>
   );
@@ -449,6 +297,9 @@ export default function Projects() {
   const { ref, visible } = useInView();
   const [gallery, setGallery] = useState<{ title: string; screens: string[] } | null>(null);
   const [activeScreen, setActiveScreen] = useState(0);
+
+  const featured = workProjects.find((p) => p.featured) ?? workProjects[0];
+  const rest = workProjects.filter((p) => p !== featured);
 
   const openGallery = (title: string, screens: string[]) => {
     setGallery({ title, screens });
@@ -466,71 +317,271 @@ export default function Projects() {
   };
 
   return (
-    <section id="projects" className="relative py-32 bg-[#080c18] overflow-x-hidden overflow-y-visible">
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-500/20 to-transparent" />
-      <div className="absolute bottom-0 right-0 w-96 h-96 rounded-full bg-emerald-500/5 blur-3xl" />
+    <section id="projects" className="relative overflow-x-clip border-b-2 border-ink bg-proof py-12 sm:py-20 md:py-28">
+      <div className="pointer-events-none absolute inset-0 halftone opacity-[0.18]" aria-hidden="true" />
 
-      <div ref={ref} className="max-w-7xl mx-auto px-6">
-        <div className={`text-center mb-16 transition-all duration-700 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-          <span className="text-cyan-400 text-sm font-semibold tracking-widest uppercase">Selected Work</span>
-          <h2 className="mt-3 text-4xl md:text-5xl font-black text-white">
-            Case Studies with <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">real context</span>
+      <div ref={ref} className="page-pad relative">
+        <div className={visible ? 'reveal is-visible' : 'reveal'}>
+          <SectionLabel mark="Plate 05">Selected work</SectionLabel>
+          <h2
+            className="mobile-spine mt-4 max-w-2xl font-display text-[clamp(1.65rem,7vw,3.75rem)] font-extrabold leading-[0.95] tracking-tight text-ink"
+            data-plate="05"
+          >
+            Editions with
+            <span className="text-signal"> real context.</span>
           </h2>
-          <div className="mt-4 w-16 h-1 bg-gradient-to-r from-cyan-400 to-blue-500 mx-auto rounded-full" />
-          <p className="mt-6 text-gray-400 max-w-xl mx-auto">
-            Each project highlights the problem space, technical decisions, and user value I focused on.
+          <p className="mt-4 max-w-lg text-sm text-mute sm:mt-5 sm:text-base">
+            Problem space, decisions, and the user value I optimized for.
           </p>
         </div>
 
-        {/* Work Projects */}
-        <div className="mb-12">
-          <div className={`flex items-center gap-3 mb-6 transition-all duration-700 delay-100 ${visible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4'}`}>
-            <div className="h-px flex-1 bg-white/5" />
-            <span className="text-gray-500 text-sm font-medium uppercase tracking-wider">Professional Work</span>
-            <div className="h-px flex-1 bg-white/5" />
-          </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {workProjects.map((p, i) => (
-              <ProjectCard
-                key={p.title}
-                project={p}
-                index={i}
-                visible={visible}
-                onOpenGallery={openGallery}
-              />
-            ))}
-          </div>
+        <div
+          className={`mt-6 flex items-center gap-2 sm:mt-10 sm:gap-3 ${visible ? 'reveal is-visible' : 'reveal'}`}
+          style={{ ['--press-delay']: '60ms' } as React.CSSProperties}
+        >
+          <div className="h-0.5 min-w-0 flex-1 bg-ink" />
+          <span className="shrink-0 font-mono text-[8px] uppercase tracking-wider text-mute sm:text-[10px]">
+            3 editions
+          </span>
+          <div className="h-0.5 min-w-0 flex-1 bg-ink" />
         </div>
 
-        {/* Personal Projects */}
-        <div>
-          <div className={`flex items-center gap-3 mb-6 transition-all duration-700 delay-100 ${visible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4'}`}>
-            <div className="h-px flex-1 bg-white/5" />
-            <span className="text-gray-500 text-sm font-medium uppercase tracking-wider">Personal Projects</span>
-            <div className="h-px flex-1 bg-white/5" />
-          </div>
-          {personalProjects.map((p) => (
-            <FeaturedProjectCard
-              key={p.title}
-              project={p}
-              visible={visible}
-              onOpenGallery={openGallery}
+        <div className="mt-5 sm:mt-6">
+          <article
+            data-cursor="hot"
+            className={`grid min-w-0 overflow-hidden border-2 border-ink bg-proof-soft sm:shadow-stamp lg:grid-cols-2 ${
+              visible ? 'reveal-plate is-visible' : 'reveal-plate'
+            }`}
+            style={{ ['--press-delay']: '100ms' } as React.CSSProperties}
+          >
+          {/* Image plate — clean on mobile, title lives in the copy block */}
+          <div className="relative aspect-[4/3] border-b-2 border-ink bg-proof-dim/40 sm:aspect-auto sm:min-h-[300px] lg:min-h-[440px] lg:border-b-0 lg:border-r-2">
+            <CropMarks tone="ink" draw={visible} className="z-10 hidden opacity-50 sm:block" />
+            <img
+              src={featured.image}
+              alt={featured.title}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover object-top lg:object-contain lg:p-6"
             />
-          ))}
+            <div className="absolute left-3 top-3 z-10 border-2 border-ink bg-proof px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-wider text-ink sm:left-4 sm:top-4 sm:px-2.5 sm:text-[10px] sm:shadow-stamp-sm">
+              Ed. {featured.edition}
+            </div>
+          </div>
+
+          <div className="flex min-w-0 flex-col justify-center p-4 sm:p-8 lg:p-10">
+            <div className="font-mono text-[9px] uppercase tracking-wider text-mute sm:text-[10px] sm:tracking-[0.18em]">
+              Lead · {featured.category}
+            </div>
+            <h3 className="mt-1.5 font-display text-[clamp(1.35rem,6vw,2.75rem)] font-extrabold leading-[1.05] tracking-tight text-ink">
+              <span className="misreg" data-text={featured.title}>
+                {featured.title}
+              </span>
+            </h3>
+            <p className="mt-3 text-sm leading-relaxed text-mute sm:mt-4 sm:text-base">{featured.description}</p>
+
+            <ProofMeta brief={featured.challenge} result={featured.impact} />
+
+            <div className="mt-5 flex flex-wrap gap-1.5">
+              {featured.tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="border-2 border-ink bg-proof px-2.5 py-1 font-mono text-[10px] uppercase tracking-wide text-ink"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+
+            {'screens' in featured && featured.screens && featured.screens.length > 0 && (
+              <button
+                type="button"
+                onClick={() => openGallery(featured.title, featured.screens as string[])}
+                data-magnetic
+                data-magnetic-strength="0.12"
+                className="btn-signal magnetic mt-5 w-full justify-center !px-4 !py-3 text-xs sm:mt-6 sm:w-fit"
+              >
+                <Images size={14} />
+                View press proofs
+              </button>
+            )}
+          </div>
+          </article>
         </div>
 
-        {/* CTA */}
-        <div className={`text-center mt-12 transition-all duration-700 delay-500 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+        <div className="mt-4 grid gap-3 sm:mt-5 sm:gap-4 md:grid-cols-2 md:gap-5">
+          {rest.map((project, index) => {
+            return (
+              <div key={project.title} className="min-w-0">
+                <article
+                  data-cursor="hot"
+                  className={`group flex h-full min-w-0 flex-col overflow-hidden border-2 border-ink bg-proof-soft sm:shadow-stamp-sm sm:transition-transform sm:hover:-translate-y-0.5 sm:hover:shadow-stamp ${
+                    visible ? 'reveal is-visible' : 'reveal'
+                  }`}
+                  style={{ ['--press-delay']: `${160 + index * 80}ms` } as React.CSSProperties}
+                >
+                  <div className="relative aspect-[4/3] overflow-hidden border-b-2 border-ink bg-proof-dim/40 sm:aspect-[16/11]">
+                    <CropMarks tone="ink" draw={visible} className="z-10 opacity-40" />
+                    <img
+                      src={project.image}
+                      alt={project.title}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03] sm:object-contain sm:p-4"
+                    />
+                    <div className="absolute left-3 top-3 z-10 border-2 border-ink bg-proof px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-ink">
+                      Ed. {project.edition}
+                    </div>
+                  </div>
+
+                  <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
+                    <div className="truncate font-mono text-[10px] uppercase tracking-[0.14em] text-mute sm:tracking-[0.16em]">
+                      {project.domain} · {project.category}
+                    </div>
+                    <h3 className="mt-1 font-display text-xl font-bold text-ink sm:text-2xl">
+                      {project.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-mute">{project.description}</p>
+
+                    <ProofMeta brief={project.challenge} result={project.impact} />
+
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {project.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="border border-ink/25 px-2 py-0.5 font-mono text-[10px] text-mute"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+
+                    {'screens' in project && project.screens && project.screens.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => openGallery(project.title, project.screens as string[])}
+                        className="btn-ghost mt-5 w-fit max-w-full !px-4 !py-2 text-xs"
+                      >
+                        <Images size={14} />
+                        Press proofs
+                      </button>
+                    )}
+                  </div>
+                </article>
+              </div>
+            );
+          })}
+        </div>
+
+        <div
+          className={`mt-12 flex items-center gap-2 sm:mt-14 sm:gap-3 ${visible ? 'reveal is-visible' : 'reveal'}`}
+          style={{ ['--press-delay']: '200ms' } as React.CSSProperties}
+        >
+          <div className="h-0.5 min-w-0 flex-1 bg-ink" />
+          <span className="shrink-0 text-center font-mono text-[9px] uppercase tracking-[0.14em] text-mute sm:text-[10px] sm:tracking-[0.2em]">
+            Personal press · concept → product
+          </span>
+          <div className="h-0.5 min-w-0 flex-1 bg-ink" />
+        </div>
+
+        {personalProjects.map((project) => {
+          const Icon = project.icon;
+          return (
+            <div key={project.title} className="mt-5 sm:mt-6">
+            <article
+              className={`grid min-w-0 overflow-hidden border-2 border-ink bg-proof-soft sm:shadow-stamp md:grid-cols-2 ${
+                visible ? 'reveal is-visible' : 'reveal'
+              }`}
+              style={{ ['--press-delay']: '240ms' } as React.CSSProperties}
+            >
+              <div className="relative min-h-[220px] border-b-2 border-ink bg-proof-dim/40 sm:min-h-[280px] md:min-h-[400px] md:border-b-0 md:border-r-2">
+                <CropMarks tone="ink" draw={visible} className="z-10 opacity-40" />
+                <img
+                  src={project.image}
+                  alt={project.title}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover md:object-contain md:p-4"
+                />
+                <div className="absolute left-3 top-3 z-10 border-2 border-ink bg-proof px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-ink shadow-stamp-sm sm:left-4 sm:top-4 sm:px-3">
+                  {project.edition}
+                </div>
+              </div>
+
+              <div className="flex min-w-0 flex-col justify-center p-5 sm:p-6 md:p-10">
+                <div className="mb-4 flex min-w-0 items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center border-2 border-ink bg-ink text-proof shadow-stamp-sm sm:h-11 sm:w-11">
+                    <Icon size={20} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="truncate font-mono text-[10px] uppercase tracking-[0.16em] text-mute">
+                      {project.category}
+                    </div>
+                    <h3 className="overflow-x-clip font-display text-2xl font-extrabold text-ink sm:text-3xl">
+                      <span className="misreg" data-text={project.title}>
+                        {project.title}
+                      </span>
+                    </h3>
+                  </div>
+                </div>
+
+                <p className="leading-relaxed text-mute">{project.description}</p>
+
+                <ProofMeta brief={project.challenge} result={project.impact} resultTone="process" />
+
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {project.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="border-2 border-ink px-2.5 py-1 font-mono text-[10px] uppercase tracking-wide text-ink"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <a
+                    href={project.githubLink}
+                    target="_blank"
+                    rel="noreferrer"
+                    data-magnetic
+                    data-magnetic-strength="0.12"
+                    className="btn-ghost magnetic !px-4 !py-2.5 text-xs"
+                  >
+                    <GithubMark size={15} />
+                    GitHub
+                  </a>
+                  {project.screens.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => openGallery(project.title, project.screens)}
+                      data-magnetic
+                      data-magnetic-strength="0.12"
+                      className="btn-signal magnetic !px-4 !py-2.5 text-xs"
+                    >
+                      <Images size={15} />
+                      Press proofs
+                    </button>
+                  )}
+                </div>
+              </div>
+            </article>
+            </div>
+          );
+        })}
+
+        <div className="mt-12 flex justify-center px-1">
           <a
             href="https://github.com/maheshkumar39"
             target="_blank"
             rel="noreferrer"
             data-magnetic
-            data-magnetic-strength="0.14"
-            className="magnetic inline-flex items-center gap-2 px-8 py-3.5 rounded-full font-semibold text-sm border border-white/10 text-gray-300 hover:text-white hover:border-cyan-400/30 hover:bg-cyan-500/5 transition-all duration-300"
+            data-magnetic-strength="0.12"
+            className="btn-ghost magnetic w-full max-w-sm justify-center sm:w-auto"
           >
-            <GithubMark size={18} />
-            View All on GitHub
+            <GithubMark size={16} />
+            Full archive on GitHub
             <ArrowRight size={16} />
           </a>
         </div>

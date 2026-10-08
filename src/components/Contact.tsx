@@ -1,26 +1,46 @@
-import { useEffect, useRef, useState } from 'react';
-import { Mail, Phone, MapPin, Linkedin, Send, CheckCircle, ArrowRight } from 'lucide-react';
-
-function useInView(threshold = 0.1) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) setVisible(true); }, { threshold });
-    if (ref.current) obs.observe(ref.current);
-    return () => obs.disconnect();
-  }, [threshold]);
-  return { ref, visible };
-}
+import { useState } from 'react';
+import { ArrowRight, CheckCircle, Linkedin, Mail, MapPin, Phone, Send } from 'lucide-react';
+import { useInView } from '../hooks/useInView';
+import SectionLabel from './SectionLabel';
+import CropMarks from './CropMarks';
 
 const contactInfo = [
-  { icon: Mail, label: 'Email', value: 'maheshkprem@gmail.com', href: 'mailto:maheshkprem@gmail.com', color: 'from-cyan-400 to-blue-500', glow: 'shadow-cyan-500/20' },
-  { icon: Phone, label: 'Phone', value: '0323-3866856', href: 'tel:03233866856', color: 'from-emerald-400 to-teal-500', glow: 'shadow-emerald-500/20' },
-  { icon: MapPin, label: 'Location', value: 'Islamabad, Pakistan', href: '#', color: 'from-orange-400 to-rose-500', glow: 'shadow-orange-500/20' },
+  {
+    icon: Mail,
+    label: 'Email',
+    value: 'maheshkprem@gmail.com',
+    href: 'mailto:maheshkprem@gmail.com',
+    external: false,
+  },
+  {
+    icon: Phone,
+    label: 'Phone',
+    value: '0323-3866856',
+    href: 'tel:03233866856',
+    external: false,
+  },
+  {
+    icon: MapPin,
+    label: 'Location',
+    value: 'Islamabad, Pakistan',
+    href: 'https://www.google.com/maps/search/?api=1&query=Islamabad%2C%20Pakistan',
+    external: true,
+  },
 ];
 
 const socials = [
-  { icon: GitHubIcon, label: 'GitHub', href: 'https://github.com/maheshkumar39', username: 'maheshkumar39' },
-  { icon: Linkedin, label: 'LinkedIn', href: 'https://linkedin.com/in/mahesh-kumar-912828209', username: 'mahesh-kumar-912828209' },
+  {
+    icon: GitHubIcon,
+    label: 'GitHub',
+    href: 'https://github.com/maheshkumar39',
+    username: 'maheshkumar39',
+  },
+  {
+    icon: Linkedin,
+    label: 'LinkedIn',
+    href: 'https://linkedin.com/in/mahesh-kumar-912828209',
+    username: 'mahesh-kumar-912828209',
+  },
 ];
 
 export default function Contact() {
@@ -33,6 +53,7 @@ export default function Contact() {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormState({ ...formState, [e.target.name]: e.target.value });
+    if (errorMessage) setErrorMessage('');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -75,229 +96,275 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="relative py-32 bg-[#0a0f1e] overflow-x-hidden overflow-y-visible">
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-500/20 to-transparent" />
-      <div className="absolute top-1/4 -right-32 w-96 h-96 rounded-full bg-cyan-500/5 blur-3xl" />
-      <div className="absolute bottom-1/4 -left-32 w-96 h-96 rounded-full bg-blue-600/5 blur-3xl" />
+    <section id="contact" className="relative overflow-x-clip bg-ink py-12 sm:py-20 md:py-28">
+      <div className="pointer-events-none absolute inset-0 opacity-[0.07] grid-proof" aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-0 halftone opacity-[0.1]" aria-hidden="true" />
 
-      <div ref={ref} className="max-w-7xl mx-auto px-6">
-        <div className={`text-center mb-16 transition-all duration-700 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-          <span className="text-cyan-400 text-sm font-semibold tracking-widest uppercase">Next Step</span>
-          <h2 className="mt-3 text-4xl md:text-5xl font-black text-white">
-            Let's build something <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">useful</span>
+      <div ref={ref} className="page-pad relative">
+        <div className={visible ? 'reveal is-visible' : 'reveal'}>
+          <SectionLabel mark="Plate 06" tone="proof">
+            Next press
+          </SectionLabel>
+          <h2
+            className="mobile-spine mt-4 max-w-2xl font-display text-[clamp(1.65rem,7vw,3.75rem)] font-extrabold leading-[0.95] tracking-tight text-proof"
+            data-plate="06"
+          >
+            File a job brief —
+            <span className="text-signal"> I'll quote a plan.</span>
           </h2>
-          <div className="mt-4 w-16 h-1 bg-gradient-to-r from-cyan-400 to-blue-500 mx-auto rounded-full" />
-          <p className="mt-6 text-gray-400 max-w-xl mx-auto">
-            If you need a React Native or web product that users actually enjoy, send the brief and I can propose a practical execution plan.
+          <p className="mt-5 max-w-lg text-sm text-proof/55 sm:text-base">
+            Need a React Native or web product people actually enjoy? Send the brief — I'll propose a practical plan.
           </p>
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-12 items-start">
-          {/* Left - contact info */}
-          <div className={`space-y-6 transition-all duration-700 delay-200 ${visible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-8'}`}>
-            <div className="bg-[#0f1729] border border-white/5 rounded-3xl p-5 sm:p-8 space-y-6">
-              <div>
-                <h3 className="text-xl font-bold text-white mb-2">Let's work together</h3>
-                <p className="text-gray-400 text-sm leading-relaxed">
-                  I am available for freelance and full-time opportunities. Best fit includes MVP builds,
-                  product revamps, and performance-focused app improvements.
+        <div className="mt-10 grid items-start gap-5 sm:mt-12 lg:mt-14 lg:grid-cols-2 lg:gap-8">
+          <div className={`order-2 min-w-0 space-y-4 lg:order-1 ${visible ? 'reveal is-visible' : 'reveal'}`} style={{ ['--press-delay']: '140ms' } as React.CSSProperties}>
+            <div className="relative overflow-hidden border-2 border-proof/25 bg-ink-soft p-4 sm:p-6 md:p-8">
+              <CropMarks tone="proof" className="opacity-40" />
+              <div className="relative z-[1] min-w-0">
+                <h3 className="font-display text-xl font-bold text-proof sm:text-2xl">Shop contacts</h3>
+                <p className="mt-2 text-sm leading-relaxed text-proof/55">
+                  Open to freelance and full-time. Best fit: MVPs, product revamps, performance-focused app work.
                 </p>
-              </div>
 
-              <div className="flex flex-wrap gap-2">
-                {['MVP Build', 'React Native App', 'Web Dashboard', 'Product Revamp'].map((service) => (
-                  <span
-                    key={service}
-                    className="px-3 py-1.5 rounded-full text-xs font-medium border border-cyan-500/30 bg-cyan-500/10 text-cyan-300"
-                  >
-                    {service}
-                  </span>
-                ))}
-              </div>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {['MVP Build', 'React Native App', 'Web Dashboard', 'Product Revamp'].map(
+                    (service) => (
+                      <span
+                        key={service}
+                        className="border-2 border-mark/50 bg-mark/10 px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider text-mark sm:px-3"
+                      >
+                        {service}
+                      </span>
+                    )
+                  )}
+                </div>
 
-              {contactInfo.map(({ icon: Icon, label, value, href, color, glow }) => (
-                <a
-                  key={label}
-                  href={href}
-                  className="flex items-center gap-4 p-4 rounded-2xl border border-white/5 hover:border-white/10 hover:bg-white/2 transition-all duration-300 group"
-                >
-                  <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${color} flex items-center justify-center shadow-lg ${glow} flex-shrink-0`}>
-                    <Icon size={20} className="text-white" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-xs text-gray-500 mb-0.5">{label}</div>
-                    <div className="text-white font-medium group-hover:text-cyan-300 transition-colors break-words">{value}</div>
-                  </div>
-                  <ArrowRight size={16} className="ml-auto hidden sm:block text-gray-600 group-hover:text-cyan-400 group-hover:translate-x-1 transition-all" />
-                </a>
-              ))}
+                <div className="mt-6 space-y-3">
+                  {contactInfo.map(({ icon: Icon, label, value, href, external }) => (
+                    <a
+                      key={label}
+                      href={href}
+                      target={external ? '_blank' : undefined}
+                      rel={external ? 'noreferrer' : undefined}
+                      className="group flex min-w-0 items-center gap-3 border-2 border-proof/15 p-3 transition-colors hover:border-signal hover:bg-signal/5 sm:gap-4 sm:p-3.5"
+                    >
+                      <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center bg-signal text-ink sm:h-11 sm:w-11">
+                        <Icon size={18} />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="font-mono text-[10px] uppercase tracking-wider text-proof/40">
+                          {label}
+                        </div>
+                        <div className="truncate text-sm font-medium text-proof group-hover:text-signal sm:whitespace-normal sm:break-words sm:text-base">
+                          {value}
+                        </div>
+                      </div>
+                      <ArrowRight
+                        size={16}
+                        className="ml-auto hidden flex-shrink-0 text-proof/30 transition-all group-hover:translate-x-1 group-hover:text-signal sm:block"
+                      />
+                    </a>
+                  ))}
+                </div>
+              </div>
             </div>
 
-            {/* Socials */}
-            <div className="bg-[#0f1729] border border-white/5 rounded-3xl p-5 sm:p-6">
-              <h4 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Find me online</h4>
-              <div className="space-y-3">
+            <div className="border-2 border-proof/25 bg-ink-soft p-4 shadow-stamp-sm sm:p-5 md:p-6">
+              <h4 className="font-mono text-[10px] uppercase tracking-[0.2em] text-proof/40">
+                Find me online
+              </h4>
+              <div className="mt-4 space-y-2">
                 {socials.map(({ icon: Icon, label, href, username }) => (
                   <a
                     key={label}
                     href={href}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center gap-3 p-3 rounded-xl border border-white/5 hover:border-white/10 hover:bg-white/2 transition-all duration-300 group"
+                    className="group flex min-w-0 items-center gap-3 border-2 border-proof/10 p-3 transition-colors hover:border-process"
                   >
-                    <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center">
-                      <Icon size={16} className="text-gray-400 group-hover:text-white transition-colors" />
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center bg-proof/5">
+                      <Icon size={15} className="text-proof/50 group-hover:text-proof" />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-xs text-gray-500">{label}</div>
-                      <div className="text-gray-300 text-sm font-medium group-hover:text-white transition-colors break-all">{username}</div>
+                      <div className="font-mono text-[10px] text-proof/35">{label}</div>
+                      <div className="truncate text-sm text-proof/80 group-hover:text-proof">
+                        {username}
+                      </div>
                     </div>
-                    <ExternalLinkIcon className="ml-auto text-gray-600 group-hover:text-cyan-400 transition-colors" />
                   </a>
                 ))}
               </div>
             </div>
 
-            {/* Availability badge */}
-            <div className="bg-emerald-500/5 border border-emerald-500/20 rounded-2xl p-4 flex items-center gap-3">
-              <div className="w-3 h-3 rounded-full bg-emerald-400 animate-pulse flex-shrink-0" />
-              <div>
-                <div className="text-emerald-400 font-semibold text-sm">Available for new projects</div>
-                <div className="text-gray-500 text-xs">Typically responds within 24 hours</div>
+            <div className="proof-led is-live flex items-start gap-3 border-2 border-mark bg-mark px-3 py-3.5 text-ink shadow-stamp-sm sm:items-center sm:px-4">
+              <span className="mt-1 h-3 w-3 flex-shrink-0 animate-ink-pulse bg-signal sm:mt-0" aria-hidden="true" />
+              <div className="min-w-0">
+                <div className="font-display text-sm font-bold sm:text-base">Press open · new jobs welcome</div>
+                <div className="font-mono text-[10px] uppercase tracking-wider text-ink/60">
+                  Typically replies within 24 hours
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Right - contact form */}
-          <div className={`transition-all duration-700 delay-300 ${visible ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-8'}`}>
-            <div className="bg-[#0f1729] border border-white/5 rounded-3xl p-5 sm:p-8 relative overflow-hidden">
-              <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-cyan-400 to-blue-500" />
+          <div className={`order-1 min-w-0 lg:order-2 ${visible ? 'reveal is-visible' : 'reveal'}`} style={{ ['--press-delay']: '80ms' } as React.CSSProperties}>
+            <div>
+              <div className="relative overflow-hidden border-2 border-proof bg-proof p-4 text-ink sm:p-6 sm:shadow-[6px_6px_0_0_#FF2D1B] md:p-8">
+                <CropMarks draw={visible} className="opacity-30" />
 
-              {submitted ? (
-                <div className="flex flex-col items-center justify-center py-16 text-center">
-                  <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-4">
-                    <CheckCircle size={32} className="text-emerald-400" />
+                {submitted ? (
+                  <div className="relative z-[1] flex flex-col items-center py-12 text-center stamp-slam sm:py-14" role="status">
+                    <div className="mb-4 flex h-16 w-16 items-center justify-center border-2 border-ink bg-mark shadow-stamp-sm">
+                      <CheckCircle size={28} className="text-ink" />
+                    </div>
+                    <h3 className="font-display text-2xl font-bold">Brief received</h3>
+                    <p className="mt-2 max-w-xs text-sm text-mute">
+                      Ticket filed. I'll get back with a practical plan soon.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSubmitted(false);
+                        setFormState({ name: '', email: '', subject: '', message: '' });
+                      }}
+                      className="mt-6 font-mono text-xs uppercase tracking-wider text-process underline"
+                    >
+                      File another
+                    </button>
                   </div>
-                  <h3 className="text-white font-bold text-xl mb-2">Message Sent!</h3>
-                  <p className="text-gray-400 text-sm max-w-xs">
-                    Thanks for reaching out. I'll get back to you as soon as possible.
-                  </p>
-                  <button
-                    onClick={() => { setSubmitted(false); setFormState({ name: '', email: '', subject: '', message: '' }); }}
-                    className="mt-6 text-cyan-400 text-sm hover:underline"
-                  >
-                    Send another message
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-5">
-                  <div>
-                    <h3 className="text-white font-bold text-xl mb-1">Send a Message</h3>
-                    <p className="text-gray-500 text-sm">Fill out the form and send directly. No email app required.</p>
-                  </div>
+                ) : (
+                  <form onSubmit={handleSubmit} className="relative z-[1] space-y-5" noValidate={false}>
+                    <div className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-ink/15 pb-4">
+                      <div className="min-w-0">
+                        <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-mute">
+                          Intake ticket
+                        </div>
+                        <h3 className="mt-1 font-display text-xl font-bold sm:text-2xl">Send a job brief</h3>
+                      </div>
+                      <span className="border-2 border-ink bg-ink px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-mark">
+                        Form · 06
+                      </span>
+                    </div>
 
-                  <div className="grid sm:grid-cols-2 gap-5">
-                    <div>
-                      <label className="text-xs text-gray-400 mb-1.5 block">Your Name</label>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="min-w-0">
+                        <label
+                          htmlFor="contact-name"
+                          className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-mute"
+                        >
+                          Client name
+                        </label>
+                        <input
+                          id="contact-name"
+                          type="text"
+                          name="name"
+                          value={formState.name}
+                          onChange={handleChange}
+                          required
+                          autoComplete="name"
+                          placeholder="Jane Doe"
+                          className="input-sheet"
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <label
+                          htmlFor="contact-email"
+                          className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-mute"
+                        >
+                          Reply-to
+                        </label>
+                        <input
+                          id="contact-email"
+                          type="email"
+                          name="email"
+                          value={formState.email}
+                          onChange={handleChange}
+                          required
+                          autoComplete="email"
+                          placeholder="jane@company.com"
+                          className="input-sheet"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="min-w-0">
+                      <label
+                        htmlFor="contact-subject"
+                        className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-mute"
+                      >
+                        Job title
+                      </label>
                       <input
+                        id="contact-subject"
                         type="text"
-                        name="name"
-                        value={formState.name}
+                        name="subject"
+                        value={formState.subject}
                         onChange={handleChange}
                         required
-                        placeholder="John Doe"
-                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-cyan-500/50 focus:bg-cyan-500/5 transition-all duration-200"
+                        placeholder="MVP / App revamp / Dashboard"
+                        className="input-sheet"
                       />
                     </div>
-                    <div>
-                      <label className="text-xs text-gray-400 mb-1.5 block">Email Address</label>
-                      <input
-                        type="email"
-                        name="email"
-                        value={formState.email}
+
+                    <div className="min-w-0">
+                      <label
+                        htmlFor="contact-message"
+                        className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-mute"
+                      >
+                        Brief
+                      </label>
+                      <textarea
+                        id="contact-message"
+                        name="message"
+                        value={formState.message}
                         onChange={handleChange}
                         required
-                        placeholder="john@example.com"
-                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-cyan-500/50 focus:bg-cyan-500/5 transition-all duration-200"
+                        rows={5}
+                        placeholder="Product, timeline, goals, constraints..."
+                        className="input-sheet resize-none"
                       />
                     </div>
-                  </div>
 
-                  <div>
-                    <label className="text-xs text-gray-400 mb-1.5 block">Subject</label>
-                    <input
-                      type="text"
-                      name="subject"
-                      value={formState.subject}
-                      onChange={handleChange}
-                      required
-                      placeholder="Project Inquiry / Collaboration"
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-cyan-500/50 focus:bg-cyan-500/5 transition-all duration-200"
-                    />
-                  </div>
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      data-magnetic
+                      data-magnetic-strength="0.1"
+                      className={`btn-ink magnetic w-full disabled:cursor-not-allowed disabled:opacity-60 ${
+                        loading ? 'stamp-slam' : ''
+                      }`}
+                      aria-busy={loading}
+                    >
+                      {loading ? (
+                        <>
+                          <span
+                            className="h-4 w-4 animate-spin rounded-full border-2 border-proof/30 border-t-proof"
+                            aria-hidden="true"
+                          />
+                          Filing...
+                        </>
+                      ) : (
+                        <>
+                          <Send size={16} />
+                          Send to press
+                        </>
+                      )}
+                    </button>
 
-                  <div>
-                    <label className="text-xs text-gray-400 mb-1.5 block">Message</label>
-                    <textarea
-                      name="message"
-                      value={formState.message}
-                      onChange={handleChange}
-                      required
-                      rows={5}
-                      placeholder="Tell me about your project or opportunity..."
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-cyan-500/50 focus:bg-cyan-500/5 transition-all duration-200 resize-none"
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    data-magnetic
-                    data-magnetic-strength="0.12"
-                    className="magnetic w-full flex items-center justify-center gap-2 py-4 rounded-xl font-semibold text-sm bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/50 hover:scale-[1.02] active:scale-[0.99] transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed"
-                  >
-                    {loading ? (
-                      <>
-                        <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                        Sending...
-                      </>
-                    ) : (
-                      <>
-                        <Send size={16} />
-                        Send Message
-                      </>
+                    {errorMessage && (
+                      <p className="break-words font-mono text-xs text-signal" role="alert">
+                        {errorMessage}
+                      </p>
                     )}
-                  </button>
-
-                  {errorMessage && <p className="text-red-400 text-xs">{errorMessage}</p>}
-                </form>
-              )}
+                  </form>
+                )}
+              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
-  );
-}
-
-function ExternalLinkIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-      <polyline points="15 3 21 3 21 9" />
-      <line x1="10" y1="14" x2="21" y2="3" />
-    </svg>
   );
 }
 
@@ -314,6 +381,7 @@ function GitHubIcon({ className }: { className?: string }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
+      aria-hidden="true"
     >
       <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
     </svg>

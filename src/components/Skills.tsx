@@ -1,184 +1,313 @@
-import { useEffect, useRef, useState } from 'react';
-import { Smartphone, Globe, Server, Database, Wrench, Star } from 'lucide-react';
+import { useState } from 'react';
+import { useInView } from '../hooks/useInView';
+import SectionLabel from './SectionLabel';
+import CropMarks from './CropMarks';
 
-function useInView(threshold = 0.1) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) setVisible(true); }, { threshold });
-    if (ref.current) obs.observe(ref.current);
-    return () => obs.disconnect();
-  }, [threshold]);
-  return { ref, visible };
+type Weight = 3 | 4 | 5;
+
+interface Skill {
+  name: string;
+  weight: Weight;
 }
 
-interface SkillCategory {
-  icon: React.ElementType;
+interface SkillGroup {
+  plate: string;
   title: string;
-  color: string;
-  glow: string;
-  skills: { name: string; level: number }[];
+  blurb: string;
+  ink: 'signal' | 'process' | 'mark';
+  skills: Skill[];
 }
 
-const categories: SkillCategory[] = [
+const featured = [
+  'React Native',
+  'TypeScript',
+  'React',
+  'Firebase',
+  'Supabase',
+  'Expo',
+  'Redux',
+  'Node.js',
+];
+
+const groups: SkillGroup[] = [
   {
-    icon: Smartphone,
-    title: 'Mobile Development',
-    color: 'from-cyan-400 to-blue-500',
-    glow: 'shadow-cyan-500/20',
+    plate: '01',
+    title: 'Mobile',
+    blurb: 'Ship-ready cross-platform apps',
+    ink: 'signal',
     skills: [
-      { name: 'React Native', level: 92 },
-      { name: 'Expo', level: 85 },
-      { name: 'Redux / Toolkit', level: 88 },
-      { name: 'React Navigation', level: 90 },
-      { name: 'Context API', level: 87 },
+      { name: 'React Native', weight: 5 },
+      { name: 'Expo', weight: 4 },
+      { name: 'Redux Toolkit', weight: 4 },
+      { name: 'React Navigation', weight: 5 },
     ],
   },
   {
-    icon: Globe,
+    plate: '02',
     title: 'Frontend',
-    color: 'from-emerald-400 to-teal-500',
-    glow: 'shadow-emerald-500/20',
+    blurb: 'Interfaces that feel intentional',
+    ink: 'process',
     skills: [
-      { name: 'React.js', level: 90 },
-      { name: 'TypeScript', level: 85 },
-      { name: 'JavaScript ES6+', level: 93 },
-      { name: 'Tailwind CSS', level: 88 },
-      { name: 'HTML5 / CSS3', level: 92 },
+      { name: 'React.js', weight: 5 },
+      { name: 'TypeScript', weight: 4 },
+      { name: 'JavaScript', weight: 5 },
+      { name: 'Tailwind CSS', weight: 4 },
     ],
   },
   {
-    icon: Server,
-    title: 'Backend & APIs',
-    color: 'from-orange-400 to-rose-500',
-    glow: 'shadow-orange-500/20',
+    plate: '03',
+    title: 'Backend',
+    blurb: 'APIs and server logic that hold',
+    ink: 'mark',
     skills: [
-      { name: 'Node.js', level: 78 },
-      { name: 'Express.js', level: 75 },
-      { name: 'REST APIs', level: 90 },
-      { name: 'Firebase Functions', level: 80 },
-      { name: 'Supabase Edge Fn.', level: 78 },
+      { name: 'Node.js', weight: 4 },
+      { name: 'Express', weight: 3 },
+      { name: 'REST APIs', weight: 5 },
+      { name: 'Edge Functions', weight: 4 },
     ],
   },
   {
-    icon: Database,
-    title: 'Databases & Cloud',
-    color: 'from-violet-400 to-blue-500',
-    glow: 'shadow-violet-500/20',
+    plate: '04',
+    title: 'Cloud',
+    blurb: 'Auth, data, and realtime sync',
+    ink: 'signal',
     skills: [
-      { name: 'Firebase Firestore', level: 88 },
-      { name: 'Supabase', level: 82 },
-      { name: 'MongoDB', level: 72 },
-      { name: 'PostgreSQL', level: 65 },
-      { name: 'Firebase Auth', level: 90 },
+      { name: 'Firebase', weight: 5 },
+      { name: 'Supabase', weight: 4 },
+      { name: 'Firestore', weight: 4 },
+      { name: 'PostgreSQL', weight: 3 },
     ],
   },
   {
-    icon: Wrench,
-    title: 'DevOps & Tools',
-    color: 'from-yellow-400 to-orange-500',
-    glow: 'shadow-yellow-500/20',
+    plate: '05',
+    title: 'Tools',
+    blurb: 'Day-to-day shipping toolkit',
+    ink: 'process',
     skills: [
-      { name: 'Git / GitHub', level: 90 },
-      { name: 'Docker', level: 65 },
-      { name: 'Figma', level: 75 },
-      { name: 'Android Studio', level: 82 },
-      { name: 'Xcode', level: 70 },
+      { name: 'Git / GitHub', weight: 5 },
+      { name: 'Figma', weight: 3 },
+      { name: 'Android Studio', weight: 4 },
+      { name: 'Xcode', weight: 3 },
     ],
   },
   {
-    icon: Star,
-    title: 'Additional',
-    color: 'from-pink-400 to-rose-500',
-    glow: 'shadow-pink-500/20',
+    plate: '06',
+    title: 'Delivery',
+    blurb: 'From build to store shelves',
+    ink: 'mark',
     skills: [
-      { name: 'Python', level: 65 },
-      { name: 'Agile / Scrum', level: 85 },
-      { name: 'Cross-Platform Dev', level: 90 },
-      { name: 'App Store Deploy', level: 80 },
-      { name: 'Play Store Deploy', level: 82 },
+      { name: 'App Store', weight: 4 },
+      { name: 'Play Store', weight: 4 },
+      { name: 'Agile / Scrum', weight: 4 },
+      { name: 'Cross-Platform', weight: 5 },
     ],
   },
 ];
 
-function SkillBar({ name, level, color, visible, delay }: {
-  name: string; level: number; color: string; visible: boolean; delay: number;
+const inkBar = {
+  signal: 'bg-signal',
+  process: 'bg-process',
+  mark: 'bg-mark',
+};
+
+const inkBorder = {
+  signal: 'border-signal',
+  process: 'border-process',
+  mark: 'border-mark',
+};
+
+function WeightMarks({
+  weight,
+  ink,
+  rowIndex = 0,
+}: {
+  weight: Weight;
+  ink: keyof typeof inkBar;
+  rowIndex?: number;
 }) {
   return (
-    <div className="space-y-1.5" style={{ transitionDelay: `${delay}ms` }}>
-      <div className="flex justify-between text-xs">
-        <span className="text-gray-300 font-medium">{name}</span>
-        <span className="text-gray-500">{level}%</span>
-      </div>
-      <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
-        <div
-          className={`h-full rounded-full bg-gradient-to-r ${color} transition-all duration-1000 ease-out`}
-          style={{ width: visible ? `${level}%` : '0%', transitionDelay: `${delay}ms` }}
-        />
-      </div>
-    </div>
-  );
-}
-
-function CategoryCard({ cat, visible, index }: { cat: SkillCategory; visible: boolean; index: number }) {
-  const Icon = cat.icon;
-  return (
     <div
-      className={`group relative bg-[#0f1729] border border-white/5 rounded-3xl p-6 hover:border-white/10 transition-all duration-500 overflow-hidden ${
-        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-      }`}
-      style={{ transitionDelay: `${index * 100}ms`, transitionProperty: 'opacity, transform' }}
+      className="flex shrink-0 items-center gap-0.5"
+      style={{ ['--row-i']: rowIndex } as React.CSSProperties}
+      aria-label={`Weight ${weight} of 5`}
     >
-      <div className={`absolute inset-0 bg-gradient-to-br ${cat.color} opacity-[0.035] md:opacity-0 md:group-hover:opacity-5 transition-opacity duration-500`} />
-
-      <div className="relative">
-        <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${cat.color} flex items-center justify-center mb-5 shadow-lg ${cat.glow}`}>
-          <Icon size={22} className="text-white" />
-        </div>
-        <h3 className="text-white font-bold mb-5 text-sm uppercase tracking-wider">{cat.title}</h3>
-        <div className="space-y-4">
-          {cat.skills.map((s, i) => (
-            <SkillBar
-              key={s.name}
-              name={s.name}
-              level={s.level}
-              color={cat.color}
-              visible={visible}
-              delay={index * 100 + i * 80}
-            />
-          ))}
-        </div>
-      </div>
+      {Array.from({ length: 5 }).map((_, i) => (
+        <span
+          key={i}
+          style={{ ['--dot-i']: i } as React.CSSProperties}
+          className={`density-dot h-1.5 w-1.5 border border-current sm:h-2 sm:w-2 sm:border-ink ${
+            i < weight ? `is-ink ${inkBar[ink]}` : 'bg-transparent'
+          }`}
+          aria-hidden="true"
+        />
+      ))}
     </div>
   );
 }
 
 export default function Skills() {
   const { ref, visible } = useInView();
+  const [openPlate, setOpenPlate] = useState(0);
 
   return (
-    <section id="skills" className="relative py-32 bg-[#080c18] overflow-x-hidden overflow-y-visible">
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-500/20 to-transparent" />
-      <div className="absolute -top-40 right-0 w-96 h-96 rounded-full bg-blue-600/5 blur-3xl" />
-      <div className="absolute -bottom-40 left-0 w-96 h-96 rounded-full bg-cyan-500/5 blur-3xl" />
+    <section id="skills" className="relative overflow-x-clip border-b-2 border-ink bg-ink py-12 sm:py-20 md:py-28">
+      <div className="pointer-events-none absolute inset-0 opacity-[0.07] grid-proof" aria-hidden="true" />
 
-      <div ref={ref} className="max-w-7xl mx-auto px-6">
-        <div className={`text-center mb-16 transition-all duration-700 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-          <span className="text-cyan-400 text-sm font-semibold tracking-widest uppercase">What I Know</span>
-          <h2 className="mt-3 text-4xl md:text-5xl font-black text-white">
-            Technical <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">Skills</span>
-          </h2>
-          <div className="mt-4 w-16 h-1 bg-gradient-to-r from-cyan-400 to-blue-500 mx-auto rounded-full" />
-          <p className="mt-6 text-gray-400 max-w-xl mx-auto">
-            A versatile toolkit built across mobile, web, cloud, and backend — each skill honed in production environments.
-          </p>
+      <div ref={ref} className="page-pad relative">
+        <div className={visible ? 'reveal is-visible' : 'reveal'}>
+          <SectionLabel mark="Plate 03" tone="proof">
+            Toolkit
+          </SectionLabel>
+          <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+            <h2
+              className="mobile-spine max-w-xl font-display text-[clamp(1.65rem,7vw,3.75rem)] font-extrabold leading-[0.95] tracking-tight text-proof"
+              data-plate="03"
+            >
+              What I ship
+              <span className="text-mark"> with.</span>
+            </h2>
+            <p className="max-w-sm text-sm leading-relaxed text-proof/55 lg:pb-1 lg:text-right">
+              Clear stack. Core tools up top — full plates below.
+            </p>
+          </div>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {categories.map((cat, i) => (
-            <CategoryCard key={cat.title} cat={cat} visible={visible} index={i} />
+        {/* Featured — wrap stamps, never sideways scroll */}
+        <div
+          className={`mt-7 sm:mt-10 ${visible ? 'reveal-plate is-visible' : 'reveal-plate'}`}
+          style={{ ['--press-delay']: '80ms' } as React.CSSProperties}
+        >
+          <div className="overflow-hidden border-2 border-proof/30 bg-ink-soft">
+            <div className="flex items-center justify-between gap-2 border-b-2 border-proof/20 px-3 py-2 sm:px-5 sm:py-2.5">
+              <span className="font-mono text-[9px] uppercase tracking-wider text-mark sm:text-[10px]">
+                Core press
+              </span>
+              <span className="font-mono text-[9px] uppercase tracking-wider text-proof/35 sm:text-[10px]">
+                {featured.length}
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-1.5 p-3 sm:gap-2.5 sm:p-5">
+              {featured.map((item, i) => (
+                <span
+                  key={item}
+                  className={`border-2 border-ink px-2.5 py-1.5 font-display text-[10px] font-bold uppercase tracking-wide sm:px-3 sm:py-2 sm:text-sm sm:shadow-stamp-sm ${
+                    i === 0 ? 'bg-signal text-ink' : 'bg-proof text-ink'
+                  }`}
+                >
+                  {item}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile: accordion ink plates — one open at a time, zero sideways overflow */}
+        <div className="mt-6 space-y-0 sm:hidden">
+          <div className="mb-3 flex items-center justify-between font-mono text-[9px] uppercase tracking-wider text-proof/45">
+            <span>Specimen book</span>
+            <span className="text-mark">{groups.length} plates</span>
+          </div>
+          {groups.map((group, index) => {
+            const open = openPlate === index;
+            return (
+              <div key={group.title} className="mobile-skill-bar !block !p-0">
+                <button
+                  type="button"
+                  onClick={() => setOpenPlate(open ? -1 : index)}
+                  className="flex w-full items-center justify-between gap-3 px-3 py-3.5 text-left"
+                  aria-expanded={open}
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center font-mono text-[10px] font-bold text-ink ${inkBar[group.ink]}`}
+                    >
+                      {group.plate}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="font-display text-sm font-extrabold uppercase tracking-wide text-proof">
+                        {group.title}
+                      </div>
+                      <div className="truncate font-mono text-[9px] text-proof/40">{group.blurb}</div>
+                    </div>
+                  </div>
+                  <span className="shrink-0 font-mono text-[10px] text-mark">{open ? '−' : '+'}</span>
+                </button>
+                {open && (
+                  <ul className="border-t border-proof/15 px-3 pb-3">
+                    {group.skills.map((skill, i) => (
+                      <li
+                        key={skill.name}
+                        className={`flex items-center justify-between gap-2 py-2.5 ${
+                          i < group.skills.length - 1 ? 'border-b border-proof/10' : ''
+                        }`}
+                      >
+                        <span className="min-w-0 font-mono text-[11px] text-proof/85">{skill.name}</span>
+                        <WeightMarks weight={skill.weight} ink={group.ink} rowIndex={i} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Desktop / tablet: specimen grid */}
+        <div className="mt-6 hidden gap-4 sm:mt-8 sm:grid sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+          {groups.map((group, index) => (
+            <div key={group.title} className="stamp-safe min-w-0">
+              <article
+                data-cursor="hot"
+                className={`relative flex h-full min-w-0 flex-col overflow-hidden border-2 border-proof/25 bg-ink-soft transition-colors hover:border-proof/50 ${
+                  visible ? 'reveal is-visible density-live' : 'reveal'
+                }`}
+                style={{ ['--press-delay']: `${140 + index * 60}ms` } as React.CSSProperties}
+              >
+                <CropMarks tone="proof" draw={visible} className="opacity-40" />
+
+                <header className="relative z-[1] flex items-start justify-between gap-3 border-b-2 border-proof/15 px-5 py-4">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center font-mono text-[10px] font-bold text-ink ${inkBar[group.ink]}`}
+                      >
+                        {group.plate}
+                      </span>
+                      <h3 className="font-display text-xl font-extrabold uppercase tracking-wide text-proof">
+                        {group.title}
+                      </h3>
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-proof/45">{group.blurb}</p>
+                  </div>
+                  <span
+                    className={`mt-1 h-3 w-3 shrink-0 border-2 ${inkBorder[group.ink]} ${inkBar[group.ink]}`}
+                    aria-hidden="true"
+                  />
+                </header>
+
+                <ul className="relative z-[1] flex flex-1 flex-col">
+                  {group.skills.map((skill, i) => (
+                    <li
+                      key={skill.name}
+                      className={`flex items-center justify-between gap-3 px-5 py-3 ${
+                        i < group.skills.length - 1 ? 'border-b border-proof/10' : ''
+                      }`}
+                    >
+                      <span className="min-w-0 truncate font-mono text-[13px] text-proof/85">
+                        {skill.name}
+                      </span>
+                      <WeightMarks weight={skill.weight} ink={group.ink} rowIndex={i} />
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            </div>
           ))}
         </div>
+
+        <p className="mt-6 hidden font-mono text-[10px] uppercase tracking-[0.16em] text-proof/35 sm:block">
+          Specimen book · weights from production work, not tutorials
+        </p>
       </div>
     </section>
   );

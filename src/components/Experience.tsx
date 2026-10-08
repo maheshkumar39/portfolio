@@ -1,184 +1,227 @@
-import { useEffect, useRef, useState } from 'react';
-import { Briefcase, GraduationCap, CheckCircle, Calendar, MapPin } from 'lucide-react';
+import { useState } from 'react';
+import { useInView } from '../hooks/useInView';
+import SectionLabel from './SectionLabel';
+import CropMarks from './CropMarks';
 
-function useInView(threshold = 0.1) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) setVisible(true); }, { threshold });
-    if (ref.current) obs.observe(ref.current);
-    return () => obs.disconnect();
-  }, [threshold]);
-  return { ref, visible };
-}
-
-const projects = [
+const jobs = [
   {
+    folio: '01',
     name: 'Aqark Syria',
-    subtitle: 'Real Estate Platform — Saudi Market',
-    color: 'from-cyan-400 to-blue-500',
-    glow: 'shadow-cyan-500/20',
+    subtitle: 'Real Estate — Saudi Market',
+    tone: 'signal' as const,
     points: [
-      'Architected a full-featured real estate mobile app for Saudi users with property search, filtering, and agent contact.',
-      'Implemented map-based property discovery using React Native Maps for improved location accuracy.',
-      'Built multilingual (Arabic/English) support with RTL layout handling for Saudi market requirements.',
-      'Integrated REST APIs for real-time listings, user authentication, and push notifications.',
-      'Optimized performance via lazy loading, memoization, and Redux state management.',
+      'Architected a full-featured real estate mobile app with property search, filtering, and agent contact.',
+      'Map-based discovery with React Native Maps for accurate location browsing.',
+      'Arabic/English multilingual support with RTL layout for the Saudi market.',
+      'REST APIs for live listings, auth, and push notifications.',
+      'Performance work via lazy loading, memoization, and Redux state management.',
     ],
   },
   {
+    folio: '02',
     name: 'Hysab Kytab',
-    subtitle: 'Expense Tracker App — Fintech',
-    color: 'from-emerald-400 to-teal-500',
-    glow: 'shadow-emerald-500/20',
+    subtitle: 'Expense Tracker — Fintech',
+    tone: 'process' as const,
     points: [
-      'Developed a personal finance app with real-time balance monitoring and budget goal setting.',
-      'Implemented Travel Mode — auto-converts expenses to local currency via live exchange rate APIs.',
-      'Designed intuitive dashboards with monthly and category-wise expense visualizations.',
-      'Integrated Firebase Firestore for real-time cloud sync with offline support.',
-      'Secured user data with Firebase Auth — email/password and Google Sign-In.',
+      'Personal finance app with real-time balance monitoring and budget goals.',
+      'Travel Mode — auto-converts expenses via live exchange rate APIs.',
+      'Dashboards with monthly and category-wise expense visualizations.',
+      'Firebase Firestore for real-time sync with offline support.',
+      'Firebase Auth — email/password and Google Sign-In.',
     ],
   },
   {
+    folio: '03',
     name: 'Academic Mobile App',
     subtitle: 'Internal EdTech Platform',
-    color: 'from-orange-400 to-rose-500',
-    glow: 'shadow-orange-500/20',
+    tone: 'mark' as const,
     points: [
-      'Built and optimized responsive UIs, improving load times across Android and iOS.',
-      'Collaborated with backend and QA teams to debug and maintain cross-device compatibility.',
-      'Gained production experience integrating Firebase services and RESTful APIs.',
+      'Built and optimized responsive UIs across Android and iOS.',
+      'Collaborated with backend and QA on cross-device compatibility.',
+      'Production experience integrating Firebase services and REST APIs.',
     ],
   },
 ];
 
+const toneClasses = {
+  signal: 'bg-signal text-ink border-signal',
+  process: 'bg-process text-proof border-process',
+  mark: 'bg-mark text-ink border-mark',
+};
+
 export default function Experience() {
   const { ref, visible } = useInView();
-  const [activeProject, setActiveProject] = useState(0);
+  const [activeJob, setActiveJob] = useState(0);
+  const [folioDir, setFolioDir] = useState<'next' | 'prev'>('next');
+  const active = jobs[activeJob];
+
+  const selectJob = (i: number) => {
+    setFolioDir(i >= activeJob ? 'next' : 'prev');
+    setActiveJob(i);
+  };
 
   return (
-    <section id="experience" className="relative py-32 bg-[#0a0f1e] overflow-x-hidden overflow-y-visible">
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-500/20 to-transparent" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full bg-cyan-500/3 blur-3xl pointer-events-none" />
+    <section id="experience" className="relative overflow-x-clip border-b-2 border-ink bg-proof py-12 sm:py-20 md:py-28">
+      <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-1/4 max-w-xs halftone opacity-25 lg:block" aria-hidden="true" />
 
-      <div ref={ref} className="max-w-7xl mx-auto px-6">
-        <div className={`text-center mb-16 transition-all duration-700 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-          <span className="text-cyan-400 text-sm font-semibold tracking-widest uppercase">My Journey</span>
-          <h2 className="mt-3 text-4xl md:text-5xl font-black text-white">
-            Work <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">Experience</span>
+      <div ref={ref} className="page-pad relative">
+        <div className={visible ? 'reveal is-visible' : 'reveal'}>
+          <SectionLabel mark="Plate 04">Work trail</SectionLabel>
+          <h2
+            className="mobile-spine mt-4 font-display text-[clamp(1.65rem,7vw,3.75rem)] font-extrabold leading-[0.95] tracking-tight text-ink"
+            data-plate="04"
+          >
+            Job tickets —
+            <span className="text-process"> signed & shipped.</span>
           </h2>
-          <div className="mt-4 w-16 h-1 bg-gradient-to-r from-cyan-400 to-blue-500 mx-auto rounded-full" />
         </div>
 
-        {/* Current Role header */}
-        <div className={`mb-12 transition-all duration-700 delay-200 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-          <div className="relative bg-[#0f1729] border border-white/5 rounded-3xl p-8 overflow-hidden">
-            <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-cyan-400 to-blue-500" />
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-8">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/30 flex-shrink-0">
-                <Briefcase size={24} className="text-white" />
-              </div>
-              <div className="flex-1">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                  <div>
-                    <h3 className="text-xl font-bold text-white">React Native Developer</h3>
-                    <p className="text-cyan-400 font-medium">Codify Pvt. Ltd.</p>
-                  </div>
-                  <div className="flex flex-col sm:items-end gap-1">
-                    <div className="flex items-center gap-1.5 text-gray-400 text-sm">
-                      <Calendar size={13} />
-                      <span>04/2025 – Present</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 text-gray-400 text-sm">
-                      <MapPin size={13} />
-                      <span>Islamabad, Pakistan</span>
-                    </div>
-                  </div>
+        <div className="mt-6 sm:mt-10">
+          <div
+            className={`relative overflow-hidden border-2 border-ink bg-ink p-4 text-proof sm:p-7 md:p-8 sm:shadow-stamp ${
+              visible ? 'reveal-plate is-visible' : 'reveal-plate'
+            }`}
+            style={{ ['--press-delay']: '80ms' } as React.CSSProperties}
+          >
+            <CropMarks tone="mark" className="hidden sm:block" />
+
+            <div className="relative z-[1] flex flex-col gap-4 lg:flex-row lg:items-stretch lg:justify-between lg:gap-6">
+              <div className="min-w-0 flex-1">
+                <div className="inline-flex max-w-full items-center gap-2 border-2 border-mark bg-mark px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-wider text-ink sm:px-3 sm:text-[10px]">
+                  <span className="h-1.5 w-1.5 shrink-0 bg-signal" aria-hidden="true" />
+                  Active ticket
                 </div>
+                <div className="mt-3 font-mono text-[9px] uppercase tracking-wider text-proof/45 sm:mt-5 sm:text-[10px]">
+                  Position / Employer
+                </div>
+                <h3 className="mt-1 font-display text-[clamp(1.25rem,5.5vw,2.35rem)] font-extrabold leading-[1.05]">
+                  React Native Developer
+                </h3>
+                <p className="mt-1.5 text-sm text-signal sm:mt-2 sm:text-lg">Codify Pvt. Ltd.</p>
               </div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                Current Role
+
+              <div className="grid w-full shrink-0 grid-cols-2 gap-px border-2 border-proof/25 bg-proof/25 sm:max-w-xs lg:w-auto lg:min-w-[15rem]">
+                {[
+                  { k: 'Opened', v: '04 / 2025' },
+                  { k: 'Status', v: 'Present' },
+                  { k: 'Shop', v: 'Islamabad' },
+                  { k: 'Dept', v: 'Mobile' },
+                ].map((cell) => (
+                  <div key={cell.k} className="min-w-0 bg-ink-soft px-2.5 py-2 sm:px-4 sm:py-3">
+                    <div className="font-mono text-[8px] uppercase tracking-wider text-proof/40 sm:text-[9px]">
+                      {cell.k}
+                    </div>
+                    <div className="mt-0.5 font-mono text-[11px] text-proof sm:mt-1 sm:text-sm">{cell.v}</div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Projects tabs */}
-        <div className={`transition-all duration-700 delay-300 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-          {/* Tab headers */}
-          <div className="flex flex-col sm:flex-row gap-3 mb-6">
-            {projects.map((p, i) => (
+        <div
+          className={`mt-6 sm:mt-8 ${visible ? 'reveal is-visible' : 'reveal'}`}
+          style={{ ['--press-delay']: '140ms' } as React.CSSProperties}
+        >
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <span className="min-w-0 font-mono text-[9px] uppercase tracking-wider text-mute sm:text-[10px]">
+              Select folio
+            </span>
+            <span className="shrink-0 font-mono text-[9px] uppercase tracking-wider text-mute sm:text-[10px]">
+              {String(activeJob + 1).padStart(2, '0')} / {String(jobs.length).padStart(2, '0')}
+            </span>
+          </div>
+
+          {/* Equal 3-up tabs — fits phone, no sideways scroll */}
+          <div className="grid grid-cols-3 gap-1.5 sm:gap-2" role="tablist" aria-label="Projects at Codify">
+            {jobs.map((job, i) => (
               <button
-                key={p.name}
-                onClick={() => setActiveProject(i)}
-                className={`flex-1 px-4 py-3 rounded-2xl text-sm font-medium transition-all duration-300 text-left sm:text-center border ${
-                  activeProject === i
-                    ? `bg-gradient-to-r ${p.color} text-white border-transparent shadow-lg ${p.glow}`
-                    : 'bg-[#0f1729] text-gray-400 border-white/5 hover:text-white hover:border-white/10'
+                key={job.name}
+                type="button"
+                role="tab"
+                aria-selected={activeJob === i}
+                onClick={() => selectJob(i)}
+                className={`folio-tab min-w-0 border-2 px-1.5 py-2.5 text-center transition-colors sm:px-4 sm:py-4 sm:text-left ${
+                  activeJob === i
+                    ? `is-selected ${toneClasses[job.tone]} sm:shadow-stamp-sm`
+                    : 'border-ink bg-proof-soft text-mute'
                 }`}
               >
-                <div className="font-bold">{p.name}</div>
-                <div className={`text-xs mt-0.5 ${activeProject === i ? 'text-white/70' : 'text-gray-600'}`}>
-                  {p.subtitle.split(' — ')[1]}
-                </div>
+                <span className="block font-mono text-[8px] uppercase tracking-wider opacity-70 sm:text-[10px]">
+                  {job.folio}
+                </span>
+                <span className="mt-1 block truncate font-display text-[11px] font-bold leading-tight sm:mt-1.5 sm:text-lg">
+                  {job.name.split(' ')[0]}
+                </span>
+                <span className="mt-0.5 hidden truncate font-mono text-[10px] uppercase tracking-wider sm:block">
+                  {job.subtitle.includes(' — ') ? job.subtitle.split(' — ')[1] : job.subtitle}
+                </span>
               </button>
             ))}
           </div>
 
-          {/* Active project details */}
-          {projects.map((p, i) => (
-            <div
-              key={p.name}
-              className={`transition-all duration-500 ${activeProject === i ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 absolute pointer-events-none'}`}
-            >
-              {activeProject === i && (
-                <div className="bg-[#0f1729] border border-white/5 rounded-3xl p-8 overflow-hidden relative">
-                  <div className={`absolute top-0 left-0 w-1 h-full bg-gradient-to-b ${p.color}`} />
-                  <h4 className="text-white font-bold text-lg mb-1">{p.name}</h4>
-                  <p className={`text-sm mb-6 text-transparent bg-clip-text bg-gradient-to-r ${p.color}`}>{p.subtitle}</p>
-                  <ul className="space-y-3">
-                    {p.points.map((point, j) => (
-                      <li key={j} className="flex gap-3 text-gray-300 text-sm leading-relaxed">
-                        <CheckCircle size={16} className={`flex-shrink-0 mt-0.5 text-transparent bg-clip-text bg-gradient-to-r`} style={{ color: '#22d3ee' }} />
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+          <div
+            className={`relative mt-3 overflow-hidden border-2 border-ink bg-proof-soft p-4 sm:mt-3 sm:p-6 md:p-8 sm:shadow-stamp-sm ${
+              folioDir === 'next' ? 'folio-swap-next' : 'folio-swap-prev'
+            }`}
+            role="tabpanel"
+            key={active.name}
+          >
+            <CropMarks draw className="hidden opacity-40 sm:block" />
+            <div className="relative z-[1] min-w-0">
+              <div className="flex flex-wrap items-baseline gap-2">
+                <span className="border-2 border-ink bg-ink px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-mark sm:text-[10px]">
+                  Spec {active.folio}
+                </span>
+                <h4 className="font-display text-lg font-bold text-ink sm:text-2xl">{active.name}</h4>
+                <span className="w-full font-mono text-[9px] uppercase tracking-wider text-process sm:w-auto sm:text-[11px]">
+                  {active.subtitle}
+                </span>
+              </div>
+              <ol className="mt-4 space-y-2.5 sm:mt-6 sm:space-y-3">
+                {active.points.map((point, i) => (
+                  <li key={point} className="flex gap-2.5 text-sm leading-relaxed text-mute md:text-base">
+                    <span className="mt-0.5 shrink-0 font-mono text-[10px] tabular-nums text-signal">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <span className="min-w-0">{point}</span>
+                  </li>
+                ))}
+              </ol>
             </div>
-          ))}
+          </div>
         </div>
 
-        {/* Education */}
-        <div className={`mt-16 transition-all duration-700 delay-400 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-          <div className="flex items-center gap-3 mb-8">
-            <GraduationCap size={22} className="text-cyan-400" />
-            <h3 className="text-2xl font-bold text-white">Education</h3>
-          </div>
-          <div className="relative bg-[#0f1729] border border-white/5 rounded-3xl p-8 overflow-hidden">
-            <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-blue-400 to-cyan-500" />
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-8">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-400 to-cyan-500 flex items-center justify-center shadow-lg shadow-blue-500/30 flex-shrink-0">
-                <GraduationCap size={24} className="text-white" />
+        <div className="mt-8 sm:mt-12">
+          <div
+            className={`relative overflow-hidden border-2 border-ink bg-proof-soft p-4 sm:p-7 md:p-8 sm:shadow-stamp-sm ${
+              visible ? 'reveal is-visible' : 'reveal'
+            }`}
+            style={{ ['--press-delay']: '200ms' } as React.CSSProperties}
+          >
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="font-mono text-[9px] uppercase tracking-wider text-mute sm:text-[10px]">
+                Education ticket
               </div>
-              <div className="flex-1">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                  <div>
-                    <h4 className="text-white font-bold text-lg">Bachelor of Science in Software Engineering</h4>
-                    <p className="text-cyan-400 font-medium">COMSATS University Islamabad</p>
-                  </div>
-                  <div className="flex flex-col sm:items-end gap-1">
-                    <div className="flex items-center gap-1.5 text-gray-400 text-sm">
-                      <Calendar size={13} />
-                      <span>2021 – 02/2025</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 text-gray-400 text-sm">
-                      <MapPin size={13} />
-                      <span>Islamabad, Pakistan</span>
-                    </div>
-                  </div>
+              <span className="border-2 border-process px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-process sm:px-2.5 sm:text-[10px]">
+                Certified
+              </span>
+            </div>
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div className="min-w-0">
+                <h3 className="font-display text-lg font-bold text-ink sm:text-2xl md:text-3xl">
+                  B.S. Software Engineering
+                </h3>
+                <p className="mt-1 text-sm text-process sm:text-base">COMSATS University Islamabad</p>
+              </div>
+              <div className="grid w-full grid-cols-2 gap-px border-2 border-ink bg-ink sm:w-auto sm:min-w-[14rem]">
+                <div className="min-w-0 bg-proof-soft px-2.5 py-2 sm:px-3 sm:py-2.5">
+                  <div className="font-mono text-[8px] uppercase tracking-wider text-mute sm:text-[9px]">Term</div>
+                  <div className="mt-0.5 font-mono text-[10px] text-ink sm:text-xs">2021 – 02/2025</div>
+                </div>
+                <div className="min-w-0 bg-proof-soft px-2.5 py-2 sm:px-3 sm:py-2.5">
+                  <div className="font-mono text-[8px] uppercase tracking-wider text-mute sm:text-[9px]">Shop</div>
+                  <div className="mt-0.5 font-mono text-[10px] text-ink sm:text-xs">Islamabad</div>
                 </div>
               </div>
             </div>

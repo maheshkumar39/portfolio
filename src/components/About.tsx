@@ -1,26 +1,40 @@
-import { useEffect, useRef, useState } from 'react';
-import { User, Zap, Target, Heart } from 'lucide-react';
-
-function useInView(threshold = 0.2) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) setVisible(true); }, { threshold });
-    if (ref.current) obs.observe(ref.current);
-    return () => obs.disconnect();
-  }, [threshold]);
-  return { ref, visible };
-}
+import { useEffect, useState } from 'react';
+import { useInView } from '../hooks/useInView';
+import { useSectionActive } from '../hooks/useSectionActive';
+import { useCountUp } from '../hooks/useCountUp';
+import SectionLabel from './SectionLabel';
+import CropMarks from './CropMarks';
 
 const stats = [
-  { value: '1+', label: 'Years Experience', icon: Zap },
-  { value: '5+', label: 'Apps Delivered', icon: Target },
-  { value: '3', label: 'Domains Served', icon: User },
-  { value: '100%', label: 'Client Focus', icon: Heart },
+  { value: 1, suffix: '+', label: 'Years' },
+  { value: 5, suffix: '+', label: 'Apps' },
+  { value: 3, suffix: '', label: 'Domains' },
+  { value: 100, suffix: '%', label: 'Focus' },
+];
+
+const process = [
+  {
+    step: '01',
+    title: 'Discover',
+    description: 'Clarify user pain, business goals, and constraints before writing code.',
+    ink: 'bg-signal',
+  },
+  {
+    step: '02',
+    title: 'Build',
+    description: 'Ship fast with scalable architecture, reusable components, and clean state.',
+    ink: 'bg-process',
+  },
+  {
+    step: '03',
+    title: 'Refine',
+    description: 'Measure performance, cut UX friction, optimize for retention and conversion.',
+    ink: 'bg-mark',
+  },
 ];
 
 const interests = [
-  'Emerging Technologies',
+  'Emerging Tech',
   'UI/UX Design',
   'Open Source',
   'Personal Projects',
@@ -28,153 +42,192 @@ const interests = [
   'Gaming',
 ];
 
-const process = [
-  {
-    title: 'Discover',
-    description: 'Clarify user pain points, business goals, and constraints before writing code.',
-  },
-  {
-    title: 'Build',
-    description: 'Ship fast with scalable architecture, reusable components, and clean state management.',
-  },
-  {
-    title: 'Refine',
-    description: 'Measure performance, fix UX friction, and optimize for retention and conversion.',
-  },
-];
+function StatCard({
+  value,
+  suffix,
+  label,
+  enabled,
+  delayMs,
+}: {
+  value: number;
+  suffix: string;
+  label: string;
+  enabled: boolean;
+  delayMs: number;
+}) {
+  const countRef = useCountUp(value, enabled, 1100 + delayMs);
+  return (
+    <div
+      className={`stat-punch min-w-0 bg-proof-soft p-3 sm:border-2 sm:border-ink sm:p-4 sm:shadow-stamp-sm ${
+        enabled ? 'is-live' : ''
+      }`}
+      style={{ animationDelay: `${delayMs}ms` }}
+      data-cursor="hot"
+    >
+      <div className="font-display text-xl font-extrabold tabular-nums text-ink sm:text-3xl">
+        <span ref={countRef}>0</span>
+        {suffix}
+      </div>
+      <div className="mt-0.5 font-mono text-[8px] uppercase tracking-wider text-mute sm:text-[10px] sm:tracking-[0.16em]">
+        {label}
+      </div>
+    </div>
+  );
+}
 
 export default function About() {
   const { ref, visible } = useInView();
+  const { ref: railRef, active: sequenceLive } = useSectionActive<HTMLDivElement>();
+  const [hotStep, setHotStep] = useState(0);
+
+  useEffect(() => {
+    if (!sequenceLive) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const lite =
+      window.matchMedia('(max-width: 1023px)').matches ||
+      window.matchMedia('(pointer: coarse)').matches;
+    if (reduce || lite) return;
+
+    const id = window.setInterval(() => {
+      setHotStep((s) => (s + 1) % 3);
+    }, 2400);
+    return () => window.clearInterval(id);
+  }, [sequenceLive]);
 
   return (
-    <section id="about" className="relative py-32 bg-[#0a0f1e] overflow-x-hidden overflow-y-visible">
-      {/* Background decoration */}
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-500/30 to-transparent" />
-      <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGQ9Ik0zNiAxOGMwLTkuOTQtOC4wNi0xOC0xOC0xOFYwaDQydjQySDE4YzkuOTQgMCAxOC04LjA2IDE4LTE4eiIgZmlsbD0icmdiYSgzNCwyMTEsMjM4LDAuMDIpIi8+PC9nPjwvc3ZnPg==')] opacity-30" />
+    <section id="about" className="relative overflow-x-clip border-b-2 border-ink bg-proof py-12 sm:py-20 md:py-28">
+      <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-1/3 max-w-sm halftone opacity-30 sm:block" aria-hidden="true" />
 
-      <div ref={ref} className="max-w-7xl mx-auto px-6">
-        <div className={`transition-all duration-1000 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-12'}`}>
-          {/* Section header */}
-          <div className="text-center mb-20">
-            <span className="text-cyan-400 text-sm font-semibold tracking-widest uppercase">My Story</span>
-            <h2 className="mt-3 text-4xl md:text-5xl font-black text-white">
-              Why teams trust me to <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">ship</span>
+      <div ref={ref} className={`page-pad relative ${visible ? 'reveal is-visible' : 'reveal'}`}>
+        <SectionLabel mark="Plate 02">The story</SectionLabel>
+
+        <div className="mt-5 grid gap-8 lg:mt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-10 xl:gap-14">
+          <div className="min-w-0">
+            <h2
+              className="mobile-spine font-display text-[clamp(1.65rem,7vw,3.75rem)] font-extrabold leading-[0.95] tracking-tight text-ink"
+              data-plate="02"
+            >
+              Why teams trust me
+              <span className="block text-signal">to ship.</span>
             </h2>
-            <div className="mt-4 w-16 h-1 bg-gradient-to-r from-cyan-400 to-blue-500 mx-auto rounded-full" />
+            <p className="mt-4 text-sm leading-relaxed text-mute sm:mt-5 sm:max-w-md sm:text-lg">
+              Full-stack and React Native — focused on faster launches, clearer UX, and systems that hold up in production.
+            </p>
+
+            {/* Stats register — one sheet, 4 cells */}
+            <div className="mt-6 grid grid-cols-4 gap-px overflow-hidden border-2 border-ink bg-ink sm:mt-8 sm:grid-cols-2 sm:gap-3 sm:border-0 sm:bg-transparent">
+              {stats.map((stat, i) => (
+                <StatCard key={stat.label} {...stat} enabled={visible} delayMs={i * 90} />
+              ))}
+            </div>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-16 items-center">
-            {/* Left - image with decorations */}
-            <div className="relative flex justify-center">
-              <div className="relative w-full max-w-[20rem] h-[24rem] sm:w-80 sm:h-96">
-                <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-cyan-500/20 to-blue-600/20 blur-2xl" />
-                <div className="relative w-full h-full rounded-3xl overflow-hidden border border-white/10 shadow-2xl">
-                  <img
-                    src="https://images.pexels.com/photos/574071/pexels-photo-574071.jpeg?auto=compress&cs=tinysrgb&w=600"
-                    alt="Developer at work"
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0a0f1e] via-[#0a0f1e]/20 to-transparent" />
+          <div className="min-w-0 space-y-5">
+            <div className="relative overflow-hidden border-2 border-ink bg-proof-soft p-4 sm:p-7 md:p-8 sm:shadow-stamp">
+              <CropMarks draw={visible} className="hidden opacity-50 sm:block" />
+              <div className="relative z-[1]">
+                <div className="mb-3 inline-block max-w-full bg-process px-2.5 py-1 font-mono text-[9px] uppercase tracking-wider text-proof sm:mb-4 sm:px-3 sm:tracking-widest sm:text-[10px]">
+                  COMSATS · B.S. SE
                 </div>
-
-                {/* Code snippet overlay */}
-                <div className="absolute -bottom-4 right-0 sm:-bottom-6 sm:-right-6 bg-[#0f1729]/90 backdrop-blur-sm border border-cyan-500/20 rounded-2xl p-4 w-44 sm:w-52 shadow-2xl">
-                  <div className="flex items-center gap-2 mb-2">
-                    <div className="w-3 h-3 rounded-full bg-red-500" />
-                    <div className="w-3 h-3 rounded-full bg-yellow-500" />
-                    <div className="w-3 h-3 rounded-full bg-green-500" />
-                  </div>
-                  <div className="text-xs font-mono space-y-1">
-                    <div><span className="text-blue-400">const</span> <span className="text-cyan-300">dev</span> = {'{'}</div>
-                    <div className="pl-3"><span className="text-emerald-400">passion</span>: <span className="text-yellow-300">true</span>,</div>
-                    <div className="pl-3"><span className="text-emerald-400">skills</span>: <span className="text-orange-300">∞</span>,</div>
-                    <div>{'}'}</div>
-                  </div>
-                </div>
-
-                {/* COMSATS badge */}
-                <div className="absolute -top-3 -left-2 sm:-top-4 sm:-left-4 bg-[#0f1729]/90 backdrop-blur-sm border border-blue-500/20 rounded-xl p-3 shadow-xl">
-                  <div className="text-xs text-gray-400">Education</div>
-                  <div className="text-sm font-bold text-white">B.S. Software Eng.</div>
-                  <div className="text-xs text-cyan-400">COMSATS Islamabad</div>
-                </div>
+                <h3 className="font-display text-lg font-bold text-ink sm:text-2xl md:text-3xl">
+                  Product thinking meets engineering craft.
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-mute sm:mt-4 sm:text-base">
+                  Real estate, fintech, EdTech — where business goals and UX both have to win. TypeScript, React Native, React, Node, Firebase, Supabase.
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-mute sm:mt-3 sm:text-base">
+                  Clean architecture, smooth interactions, iteration from real feedback.
+                </p>
               </div>
             </div>
 
-            {/* Right - text content */}
-            <div className="space-y-6">
-              <h3 className="text-2xl font-bold text-white">
-                I blend product thinking with engineering
-                <span className="text-cyan-400"> to build useful digital products</span>
-              </h3>
-              <p className="text-gray-400 leading-relaxed">
-                I am a Full Stack and React Native developer focused on outcomes: faster launches,
-                better usability, and reliable systems. I have delivered products in real estate, fintech,
-                and EdTech where business goals and user experience both matter.
-              </p>
-              <p className="text-gray-400 leading-relaxed">
-                My core stack includes JavaScript/TypeScript, React Native, React.js, Node.js, Firebase,
-                and Supabase. I value clean architecture, smooth interactions, and continuous iteration based
-                on real feedback.
-              </p>
+            <div ref={railRef}>
+              <div className="mb-3 font-mono text-[9px] uppercase tracking-wider text-mute sm:text-[10px] sm:tracking-[0.18em]">
+                Press sequence
+              </div>
 
-              <div className="grid sm:grid-cols-3 gap-3">
+              {/* Mobile: vertical spine — reads as one print column */}
+              <div className="mobile-process sm:hidden">
                 {process.map((step) => (
-                  <div key={step.title} className="rounded-xl border border-white/10 bg-white/5 p-4">
-                    <div className="text-cyan-400 text-xs font-semibold uppercase tracking-wider">{step.title}</div>
-                    <p className="mt-2 text-sm text-gray-400 leading-relaxed">{step.description}</p>
+                  <div key={step.title} className="mobile-process-step">
+                    <div>
+                      <span className={`mb-2 block h-2.5 w-2.5 ${step.ink}`} aria-hidden="true" />
+                      <span className="font-mono text-[10px] text-mark">{step.step}</span>
+                    </div>
+                    <div className="min-w-0">
+                      <div className="font-display text-base font-bold">{step.title}</div>
+                      <p className="mt-1 text-xs leading-relaxed text-proof/65">{step.description}</p>
+                    </div>
                   </div>
                 ))}
               </div>
 
-              {/* Interests */}
-              <div>
-                <h4 className="text-white font-semibold mb-3 text-sm uppercase tracking-wider">Interests</h4>
-                <div className="flex flex-wrap gap-2">
-                  {interests.map((item) => (
-                    <span
-                      key={item}
-                      className="px-3 py-1.5 rounded-full text-xs font-medium border border-white/10 text-gray-300 hover:border-cyan-400/50 hover:text-cyan-400 hover:bg-cyan-500/5 transition-all duration-200 cursor-default"
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Languages */}
-              <div className="flex flex-col sm:flex-row gap-4">
-                <div className="flex-1 bg-[#0f1729] border border-white/5 rounded-xl p-4">
-                  <div className="text-xs text-gray-500 mb-1">Language</div>
-                  <div className="text-white font-semibold">English</div>
-                  <div className="text-xs text-cyan-400 mt-1">Professional Proficiency</div>
-                </div>
-                <div className="flex-1 bg-[#0f1729] border border-white/5 rounded-xl p-4">
-                  <div className="text-xs text-gray-500 mb-1">Language</div>
-                  <div className="text-white font-semibold">Urdu</div>
-                  <div className="text-xs text-cyan-400 mt-1">Full Professional Proficiency</div>
-                </div>
+              {/* Desktop rail */}
+              <div
+                className={`press-rail relative hidden gap-0 border-2 border-ink sm:grid sm:grid-cols-3 ${
+                  sequenceLive ? '' : 'is-asleep'
+                }`}
+              >
+                <div
+                  className="press-carriage"
+                  style={{ transform: `translate3d(${hotStep * 100}%, 0, 0)` }}
+                  aria-hidden="true"
+                />
+                {process.map((step, i) => (
+                  <div
+                    key={step.title}
+                    className={`press-cell relative z-[1] min-w-0 bg-ink p-4 text-proof ${
+                      hotStep === i ? 'is-hot bg-ink-soft' : ''
+                    } ${i < process.length - 1 ? 'sm:border-r-2 sm:border-proof/20' : ''}`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`h-2.5 w-2.5 shrink-0 transition-transform duration-300 ${step.ink} ${
+                          hotStep === i ? 'scale-125' : ''
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span className="font-mono text-[10px] text-mark">{step.step}</span>
+                    </div>
+                    <div className="mt-2 font-display text-lg font-bold">{step.title}</div>
+                    <p className="mt-2 text-sm leading-relaxed text-proof/65">{step.description}</p>
+                  </div>
+                ))}
               </div>
             </div>
-          </div>
 
-          {/* Stats row */}
-          <div className="mt-20 grid grid-cols-2 md:grid-cols-4 gap-6">
-            {stats.map(({ value, label, icon: Icon }) => (
-              <div
-                key={label}
-                className="group relative bg-[#0f1729] border border-white/5 rounded-2xl p-6 text-center hover:border-cyan-500/30 hover:bg-[#0f1a30] transition-all duration-300 overflow-hidden"
-              >
-                <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 to-transparent opacity-30 md:opacity-0 md:group-hover:opacity-100 transition-opacity" />
-                <div className="relative">
-                  <div className="w-10 h-10 rounded-xl bg-cyan-500/10 flex items-center justify-center mx-auto mb-3">
-                    <Icon size={20} className="text-cyan-400" />
-                  </div>
-                  <div className="text-3xl font-black text-white mb-1">{value}</div>
-                  <div className="text-xs text-gray-500">{label}</div>
-                </div>
+            <div>
+              <div className="mb-2 font-mono text-[9px] uppercase tracking-wider text-mute sm:mb-3 sm:text-[10px]">
+                Side stamps
               </div>
-            ))}
+              <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                {interests.map((item) => (
+                  <span
+                    key={item}
+                    className="border-2 border-ink bg-proof-soft px-2 py-1 font-mono text-[9px] uppercase tracking-wide text-ink sm:px-3 sm:py-1.5 sm:text-[11px] sm:shadow-stamp-sm"
+                  >
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
+              {[
+                { lang: 'English', level: 'Professional' },
+                { lang: 'Urdu', level: 'Full professional' },
+              ].map((item) => (
+                <div
+                  key={item.lang}
+                  className="flex min-w-0 items-center justify-between gap-3 border-2 border-ink bg-proof-soft px-3 py-2.5 sm:px-4 sm:py-3 sm:shadow-stamp-sm"
+                >
+                  <span className="font-display text-sm font-bold text-ink sm:text-base">{item.lang}</span>
+                  <span className="shrink-0 font-mono text-[8px] uppercase tracking-wider text-process sm:text-[10px]">
+                    {item.level}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>

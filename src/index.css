@@ -1,12 +1,13 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   html {
-    scroll-behavior: smooth;
+    /* Native smooth fights Lenis — Lenis owns scrolling */
+    scroll-behavior: auto;
+    scroll-padding-top: 5rem;
+    overflow-x: clip;
   }
 
   html.lenis,
@@ -22,31 +23,276 @@
     overflow: hidden;
   }
 
-  body {
-    font-family: 'Inter', sans-serif;
-    background-color: #0a0f1e;
-    color: #f1f5f9;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
   }
 
-  ::-webkit-scrollbar {
-    width: 6px;
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none !important;
   }
-  ::-webkit-scrollbar-track {
-    background: #0a0f1e;
+
+  [data-hot='true'] .cursor-dot {
+    background-color: #ffe500;
   }
-  ::-webkit-scrollbar-thumb {
-    background: #1e2d4a;
-    border-radius: 3px;
+
+  body {
+    font-family: 'Outfit', system-ui, sans-serif;
+    background-color: #e6e9f0;
+    color: #0e0f12;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+    max-width: 100vw;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
   }
-  ::-webkit-scrollbar-thumb:hover {
-    background: rgba(34, 211, 238, 0.3);
+
+  section[id] {
+    scroll-margin-top: 5rem;
   }
 
   ::selection {
-    background: rgba(34, 211, 238, 0.2);
-    color: #22d3ee;
+    background: #ffe500;
+    color: #0e0f12;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #e6e9f0;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #0e0f12;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #ff2d1b;
+  }
+
+  :focus-visible {
+    outline: 2px solid #2546ff;
+    outline-offset: 3px;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -100%;
+    z-index: 200;
+    background: #ffe500;
+    color: #0e0f12;
+    border: 2px solid #0e0f12;
+    padding: 0.75rem 1rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  .skip-link:focus {
+    top: 1rem;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+@layer components {
+  .hero-name {
+    font-size: clamp(2rem, 12vw, 5.5rem);
+  }
+
+  .hero-surname {
+    font-size: clamp(1.5rem, 8vw, 3.5rem);
+  }
+
+  .misreg {
+    position: relative;
+    isolation: isolate;
+    display: inline-block;
+    max-width: 100%;
+  }
+
+  .misreg::before,
+  .misreg::after {
+    content: attr(data-text);
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: -1;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+    white-space: nowrap;
+    font: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
+    max-width: none;
+  }
+
+  .misreg::before {
+    color: #ff2d1b;
+    transform: translate(-1.5px, 1px);
+  }
+
+  .misreg::after {
+    color: #2546ff;
+    transform: translate(1.5px, -1px);
+  }
+
+  @media (min-width: 768px) {
+    .misreg::before {
+      transform: translate(-2px, 1px);
+    }
+    .misreg::after {
+      transform: translate(2px, -1px);
+    }
+  }
+
+  /* Shared page gutter — rail clearance only where the rail exists (xl+) */
+  .page-pad {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-5 md:px-8 xl:px-8 xl:pr-28 2xl:pr-36;
+  }
+
+  /* Room for stamp shadows inside overflow-clipped sections */
+  .stamp-safe {
+    @apply pb-1.5 pr-1.5;
+  }
+
+  .btn-signal,
+  .btn-ink,
+  .btn-ghost {
+    max-width: 100%;
+  }
+
+  /*
+   * MOBILE PRINT ROLL — phone is a vertical proof, not a squeezed desktop.
+   * No offset shadows, no sideways rails, type must wrap inside the plate.
+   */
+  @media (max-width: 639px) {
+    .page-pad {
+      @apply px-4;
+    }
+
+    .stamp-safe {
+      padding: 0 !important;
+    }
+
+    .shadow-stamp,
+    .shadow-stamp-sm {
+      box-shadow: none !important;
+    }
+
+    .btn-signal,
+    .btn-ink {
+      box-shadow: none !important;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    p,
+    li {
+      overflow-wrap: break-word;
+      word-break: normal;
+      hyphens: auto;
+    }
+
+    /* Misreg ghosts are desktop ink — they clip weird on narrow screens */
+    .misreg::before,
+    .misreg::after {
+      display: none !important;
+    }
+
+    /* Giant watermark plate number for section identity */
+    .mobile-spine {
+      position: relative;
+    }
+
+    .mobile-spine::before {
+      content: attr(data-plate);
+      position: absolute;
+      right: -0.15em;
+      top: -0.2em;
+      z-index: 0;
+      font-family: 'Syne', system-ui, sans-serif;
+      font-weight: 800;
+      font-size: clamp(5.5rem, 42vw, 9rem);
+      line-height: 0.8;
+      letter-spacing: -0.06em;
+      color: currentColor;
+      opacity: 0.07;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .mobile-spine > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Vertical press spine for process steps */
+    .mobile-process {
+      display: flex;
+      flex-direction: column;
+      border: 2px solid #0e0f12;
+    }
+
+    .mobile-process-step {
+      display: grid;
+      grid-template-columns: 3.25rem 1fr;
+      gap: 0.75rem;
+      padding: 1rem;
+      background: #0e0f12;
+      color: #e6e9f0;
+    }
+
+    .mobile-process-step + .mobile-process-step {
+      border-top: 2px solid rgba(230, 233, 240, 0.15);
+    }
+
+    /* Skills as stacked ink bars — no sideways book */
+    .mobile-skill-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      border: 2px solid rgba(230, 233, 240, 0.2);
+      padding: 0.85rem 1rem;
+      background: #16181d;
+    }
+
+    .mobile-skill-bar + .mobile-skill-bar {
+      margin-top: -2px;
+    }
+  }
+
+  .sheet {
+    @apply border-2 border-ink bg-proof-soft;
+  }
+
+  .sheet-ink {
+    @apply border-2 border-ink bg-ink text-proof;
+  }
+
+  .btn-signal {
+    @apply inline-flex items-center justify-center gap-2 border-2 border-ink bg-signal px-5 py-3 font-display text-sm font-bold uppercase tracking-wide text-ink shadow-stamp-sm transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-stamp active:translate-y-0 active:shadow-stamp-sm sm:px-6 sm:shadow-stamp sm:hover:shadow-[6px_6px_0_0_#0E0F12];
+  }
+
+  .btn-ink {
+    @apply inline-flex items-center justify-center gap-2 border-2 border-ink bg-ink px-5 py-3 font-display text-sm font-bold uppercase tracking-wide text-proof shadow-stamp-sm transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-stamp active:translate-y-0 active:shadow-stamp-sm sm:px-6 sm:shadow-stamp sm:hover:shadow-[6px_6px_0_0_#FF2D1B];
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 border-2 border-ink bg-transparent px-5 py-3 font-display text-sm font-bold uppercase tracking-wide text-ink transition-colors duration-200 hover:bg-ink hover:text-proof sm:px-6;
+  }
+
+  .input-sheet {
+    @apply box-border w-full max-w-full border-2 border-ink bg-proof-soft px-3 py-3 font-sans text-sm text-ink placeholder:text-mute/55 transition-colors focus:border-process focus:bg-white focus:outline-none focus:ring-0 sm:px-4;
   }
 }
 
@@ -55,59 +301,634 @@
     --mag-x: 0px;
     --mag-y: 0px;
     translate: var(--mag-x) var(--mag-y);
-    transition: translate 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: translate 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .magnetic:hover,
+  .magnetic:focus-visible {
     will-change: translate;
   }
 
-  @keyframes float {
-    0%, 100% { transform: translateY(0px) rotate(0deg); }
-    33% { transform: translateY(-20px) rotate(5deg); }
-    66% { transform: translateY(-10px) rotate(-3deg); }
-  }
-  .animate-float {
-    animation: float 6s ease-in-out infinite;
+  .halftone {
+    background-image: radial-gradient(circle, rgba(14, 15, 18, 0.14) 1px, transparent 1.5px);
+    background-size: 10px 10px;
   }
 
-  @keyframes spin-slow {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-  .animate-spin-slow {
-    animation: spin-slow 12s linear infinite;
-  }
-
-  @keyframes spin-slow-reverse {
-    from { transform: rotate(360deg); }
-    to { transform: rotate(0deg); }
-  }
-  .animate-spin-slow-reverse {
-    animation: spin-slow-reverse 18s linear infinite;
+  .grid-proof {
+    background-image:
+      linear-gradient(to right, rgba(14, 15, 18, 0.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(14, 15, 18, 0.055) 1px, transparent 1px);
+    background-size: 48px 48px;
   }
 
-  @keyframes pulse-slow {
-    0%, 100% { opacity: 0.6; transform: scale(1); }
-    50% { opacity: 1; transform: scale(1.05); }
+  /*
+   * SHIP MARK motion — compositor only (opacity + transform).
+   * Signature: rubber-stamp press + CMYK registration lock — not fade-up soup.
+   */
+  .reveal,
+  .reveal-plate,
+  .reveal-line {
+    opacity: 0;
+    pointer-events: none;
   }
-  .animate-pulse-slow {
-    animation: pulse-slow 6s ease-in-out infinite;
+
+  .reveal.is-visible,
+  .reveal-plate.is-visible,
+  .reveal-line.is-visible {
+    pointer-events: auto;
   }
-  .animate-pulse-slow-delay {
-    animation: pulse-slow 6s ease-in-out 3s infinite;
+
+  /* Stamp press — transform/opacity only (no clip-path — that tanks mobile FPS) */
+  .reveal.is-visible {
+    animation: press-stamp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--press-delay, 0ms);
+  }
+
+  @keyframes press-stamp {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 16px, 0);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  /* Plate feed — slide only */
+  .reveal-plate.is-visible {
+    animation: plate-feed 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: var(--press-delay, 0ms);
+  }
+
+  @keyframes plate-feed {
+    0% {
+      opacity: 0;
+      transform: translate3d(-20px, 0, 0);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  /* Rule / divider draws itself */
+  .reveal-line.is-visible {
+    animation: rule-draw 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--press-delay, 0ms);
+  }
+
+  @keyframes rule-draw {
+    0% {
+      opacity: 0;
+      transform: scaleX(0.15);
+    }
+    100% {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+  }
+
+  .reveal-line {
+    transform-origin: left center;
+  }
+
+  /* Hero: CMYK plates lock into register */
+  .misreg.register-live::before {
+    animation: register-signal 1.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: 0.28s;
+  }
+
+  .misreg.register-live::after {
+    animation: register-process 1.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: 0.28s;
+  }
+
+  @keyframes register-signal {
+    0% {
+      opacity: 0;
+      transform: translate(-10px, 7px);
+    }
+    55% {
+      opacity: 1;
+      transform: translate(2px, -2px);
+    }
+    100% {
+      opacity: 1;
+      transform: translate(-2px, 1px);
+    }
+  }
+
+  @keyframes register-process {
+    0% {
+      opacity: 0;
+      transform: translate(10px, -7px);
+    }
+    55% {
+      opacity: 1;
+      transform: translate(-2px, 2px);
+    }
+    100% {
+      opacity: 1;
+      transform: translate(2px, -1px);
+    }
+  }
+
+  @media (min-width: 768px) {
+    @keyframes register-signal {
+      0% {
+        opacity: 0;
+        transform: translate(-12px, 8px);
+      }
+      55% {
+        opacity: 1;
+        transform: translate(2px, -2px);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-2px, 1px);
+      }
+    }
+    @keyframes register-process {
+      0% {
+        opacity: 0;
+        transform: translate(12px, -8px);
+      }
+      55% {
+        opacity: 1;
+        transform: translate(-2px, 2px);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(2px, -1px);
+      }
+    }
+  }
+
+  /* Hero photo — subtle plate settle (transform only) */
+  .press-photo {
+    opacity: 0;
+    transform: scale(1.06);
+    animation: photo-settle 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
+  }
+
+  @keyframes photo-settle {
+    0% {
+      opacity: 0;
+      transform: scale(1.06);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* Stamp hover — micro press, not float */
+  .press-hover {
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .press-hover:hover {
+    transform: translate3d(0, 1px, 0) scale(0.985);
+  }
+
+  .press-hover:active {
+    transform: translate3d(0, 2px, 0) scale(0.97);
+  }
+
+  /* Stagger children when parent becomes visible */
+  .press-stagger.is-visible > * {
+    opacity: 0;
+    animation: press-stamp 0.72s cubic-bezier(0.22, 1.15, 0.36, 1) both;
+  }
+
+  .press-stagger.is-visible > *:nth-child(1) {
+    animation-delay: 40ms;
+  }
+  .press-stagger.is-visible > *:nth-child(2) {
+    animation-delay: 100ms;
+  }
+  .press-stagger.is-visible > *:nth-child(3) {
+    animation-delay: 160ms;
+  }
+  .press-stagger.is-visible > *:nth-child(4) {
+    animation-delay: 220ms;
+  }
+  .press-stagger.is-visible > *:nth-child(5) {
+    animation-delay: 280ms;
+  }
+  .press-stagger.is-visible > *:nth-child(6) {
+    animation-delay: 340ms;
+  }
+  .press-stagger.is-visible > *:nth-child(7) {
+    animation-delay: 400ms;
+  }
+  .press-stagger.is-visible > *:nth-child(8) {
+    animation-delay: 460ms;
   }
 
   @keyframes screen-enter-next {
-    0% { opacity: 0; transform: translateX(28px) scale(0.985); }
-    100% { opacity: 1; transform: translateX(0) scale(1); }
+    0% {
+      opacity: 0;
+      transform: translate3d(20px, 0, 0);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
   }
   .animate-screen-enter-next {
-    animation: screen-enter-next 420ms ease-out;
+    animation: screen-enter-next 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   @keyframes screen-enter-prev {
-    0% { opacity: 0; transform: translateX(-28px) scale(0.985); }
-    100% { opacity: 1; transform: translateX(0) scale(1); }
+    0% {
+      opacity: 0;
+      transform: translate3d(-20px, 0, 0);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
   }
   .animate-screen-enter-prev {
-    animation: screen-enter-prev 420ms ease-out;
+    animation: screen-enter-prev 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* ——— Section signatures (standalone, pause via .is-asleep) ——— */
+
+  /* Crop marks draw corners in */
+  .crop-draw .crop-tl,
+  .crop-draw .crop-tr,
+  .crop-draw .crop-bl,
+  .crop-draw .crop-br {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+
+  .crop-draw.is-drawn .crop-tl {
+    animation: crop-pop 420ms cubic-bezier(0.22, 1.2, 0.36, 1) 40ms both;
+  }
+  .crop-draw.is-drawn .crop-tr {
+    animation: crop-pop 420ms cubic-bezier(0.22, 1.2, 0.36, 1) 120ms both;
+  }
+  .crop-draw.is-drawn .crop-bl {
+    animation: crop-pop 420ms cubic-bezier(0.22, 1.2, 0.36, 1) 200ms both;
+  }
+  .crop-draw.is-drawn .crop-br {
+    animation: crop-pop 420ms cubic-bezier(0.22, 1.2, 0.36, 1) 280ms both;
+  }
+
+  @keyframes crop-pop {
+    0% {
+      opacity: 0;
+      transform: scale(0.35);
+    }
+    70% {
+      opacity: 1;
+      transform: scale(1.12);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* Skills: ink density squares cascade-stamp */
+  .density-live .density-dot {
+    transform: scale(0);
+    opacity: 0;
+  }
+
+  .density-live .density-dot.is-ink {
+    animation: density-stamp 380ms cubic-bezier(0.22, 1.25, 0.36, 1) both;
+    animation-delay: calc(var(--dot-i, 0) * 55ms + var(--row-i, 0) * 35ms);
+  }
+
+  @keyframes density-stamp {
+    0% {
+      opacity: 0;
+      transform: scale(0) rotate(-12deg);
+    }
+    65% {
+      opacity: 1;
+      transform: scale(1.2) rotate(2deg);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+  }
+
+  /* About: press carriage rides the sequence */
+  .press-cell {
+    transition:
+      background-color 320ms ease,
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .press-cell.is-hot {
+    transform: translate3d(0, -2px, 0);
+  }
+
+  .press-carriage {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 33.333%;
+    pointer-events: none;
+    transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .press-carriage::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border: 2px solid #ffe500;
+    opacity: 0.85;
+  }
+
+  .press-carriage::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    transform: translate(-50%, -50%);
+    background:
+      linear-gradient(#ffe500, #ffe500) center/100% 2px no-repeat,
+      linear-gradient(#ffe500, #ffe500) center/2px 100% no-repeat;
+  }
+
+  .press-rail.is-asleep .press-carriage {
+    transition: none;
+  }
+
+  /* Experience: folio plate swap */
+  .folio-swap-next {
+    animation: plate-feed 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .folio-swap-prev {
+    animation: plate-feed-rev 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes plate-feed-rev {
+    0% {
+      opacity: 0;
+      transform: translate3d(20px, 0, 0);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .folio-tab.is-selected {
+    animation: tab-stamp 320ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
+  }
+
+  @keyframes tab-stamp {
+    0% {
+      transform: scale(1.04);
+    }
+    55% {
+      transform: scale(0.97);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  /* Contact: printer status LED */
+  .proof-led {
+    position: relative;
+  }
+
+  .proof-led.is-live::before {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border: 2px solid #ff2d1b;
+    opacity: 0;
+    animation: proof-flash 2.8s ease-in-out infinite;
+  }
+
+  @keyframes proof-flash {
+    0%,
+    100% {
+      opacity: 0;
+      transform: scale(1);
+    }
+    12% {
+      opacity: 0.55;
+      transform: scale(1.01);
+    }
+    24% {
+      opacity: 0;
+      transform: scale(1);
+    }
+  }
+
+  /* Submit stamp slam */
+  .stamp-slam {
+    animation: stamp-slam 520ms cubic-bezier(0.22, 1.3, 0.36, 1) both;
+  }
+
+  @keyframes stamp-slam {
+    0% {
+      transform: scale(1);
+    }
+    35% {
+      transform: scale(0.92) translate3d(0, 3px, 0);
+    }
+    70% {
+      transform: scale(1.03) translate3d(0, -1px, 0);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  /* Hero: occasional cylinder light sweep on photo (paused when asleep) */
+  .cylinder-sweep {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .cylinder-sweep::after {
+    content: '';
+    position: absolute;
+    top: -10%;
+    bottom: -10%;
+    width: 28%;
+    left: -30%;
+    background: linear-gradient(
+      105deg,
+      transparent 0%,
+      rgba(230, 233, 240, 0.14) 45%,
+      transparent 70%
+    );
+    transform: translate3d(0, 0, 0) skewX(-12deg);
+  }
+
+  .cylinder-sweep.is-live::after {
+    animation: cylinder-pass 7.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  .cylinder-sweep.is-asleep::after {
+    animation-play-state: paused;
+  }
+
+  @keyframes cylinder-pass {
+    0%,
+    70% {
+      transform: translate3d(0, 0, 0) skewX(-12deg);
+      opacity: 0;
+    }
+    78% {
+      opacity: 1;
+    }
+    92% {
+      transform: translate3d(420%, 0, 0) skewX(-12deg);
+      opacity: 0.6;
+    }
+    100% {
+      transform: translate3d(420%, 0, 0) skewX(-12deg);
+      opacity: 0;
+    }
+  }
+
+  /* Stat card punch when count lands */
+  .stat-punch.is-live {
+    animation: tab-stamp 420ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
+  }
+
+  /* Mobile / coarse — keep press vibe, drop only expensive continuous work */
+  html.motion-lite .cylinder-sweep,
+  html.motion-lite .proof-led.is-live::before,
+  html.motion-lite .press-carriage {
+    display: none !important;
+  }
+
+  /* Halftone is the costly one; keep a faint grid for ink atmosphere */
+  html.motion-lite .halftone {
+    background-image: none !important;
+  }
+
+  html.motion-lite .grid-proof {
+    opacity: 0.35 !important;
+  }
+
+  html.motion-lite .density-live .density-dot,
+  html.motion-lite .density-live .density-dot.is-ink,
+  html.motion-lite .press-stagger.is-visible > *,
+  html.motion-lite .crop-draw .crop-tl,
+  html.motion-lite .crop-draw .crop-tr,
+  html.motion-lite .crop-draw .crop-bl,
+  html.motion-lite .crop-draw .crop-br,
+  html.motion-lite .folio-tab.is-selected,
+  html.motion-lite .stat-punch,
+  html.motion-lite .stamp-slam,
+  html.motion-lite .misreg.register-live::before,
+  html.motion-lite .misreg.register-live::after,
+  html.motion-lite .press-photo {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  /* Short stamp enters — staggered feel without desktop GPU cost */
+  html.motion-lite .reveal.is-visible,
+  html.motion-lite .reveal-plate.is-visible,
+  html.motion-lite .folio-swap-next,
+  html.motion-lite .folio-swap-prev,
+  html.motion-lite .animate-stamp-in,
+  html.motion-lite .animate-rise-in {
+    animation: lite-stamp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  }
+
+  @keyframes lite-stamp {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  html.motion-lite .animate-marquee {
+    animation-duration: 48s !important;
+  }
+
+  html.motion-lite .press-hover:hover,
+  html.motion-lite .press-hover:active {
+    transform: none !important;
+  }
+
+  html.motion-lite .magnetic {
+    translate: none !important;
+  }
+
+  html.motion-lite .group:hover,
+  html.motion-lite .group:hover img {
+    transform: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    .misreg::before,
+    .misreg::after,
+    .animate-misreg-settle,
+    .animate-rise-in,
+    .animate-stamp-in,
+    .animate-marquee,
+    .animate-ink-pulse,
+    .magnetic,
+    .reveal,
+    .reveal-plate,
+    .reveal-line,
+    .press-photo,
+    .press-stagger > *,
+    .press-hover,
+    .crop-draw .crop-tl,
+    .crop-draw .crop-tr,
+    .crop-draw .crop-bl,
+    .crop-draw .crop-br,
+    .density-live .density-dot,
+    .press-carriage,
+    .folio-swap-next,
+    .folio-swap-prev,
+    .folio-tab.is-selected,
+    .proof-led.is-live::before,
+    .stamp-slam,
+    .cylinder-sweep::after,
+    .stat-punch {
+      animation: none !important;
+      transition: none !important;
+      translate: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+      clip-path: none !important;
+      pointer-events: auto !important;
+    }
+
+    .misreg::before,
+    .misreg::after {
+      opacity: 0.35 !important;
+    }
+
+    html.has-custom-cursor,
+    html.has-custom-cursor * {
+      cursor: auto !important;
+    }
   }
 }
